@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="凸輪機構實驗室 - 實驗4：光碟振動蟲，用馬達偏心重物讓光碟蟲蟲振動前進">
+  <title>實驗4：光碟振動蟲 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Page Header -->
+  <div class="container">
+    <div class="page-header">
+      <a href="../index.html" class="back-link" onclick="AudioSystem.click()">← 返回首頁</a>
+      <h1 class="page-title">🐛 光碟振動蟲</h1>
+      <p class="page-desc">
+        馬達軸上黏偏心重物，旋轉時產生振動——這就是最簡單的偏心凸輪！<br>
+        跟你手機震動的原理一模一樣喔！
+      </p>
+      <div class="card-meta" style="justify-content: center; margin-top: 16px;">
+        <span class="card-tag tag-grade">1-3 年級</span>
+        <span class="card-tag tag-cost">💰 ~$15</span>
+        <span class="card-tag tag-time">⏱ 15 分鐘</span>
+        <span class="card-tag tag-difficulty">⭐</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulator -->
+  <div class="container">
+    <div class="simulator-section">
+      <canvas id="cam-sim" class="simulator-canvas" style="height: 350px;"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="ctrl-speed" min="0.5" max="5" step="0.1" value="2">
+          <span class="control-value" id="val-speed">2.0 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度（瓶蓋位置）</span>
+          <input type="range" id="ctrl-ecc" min="0.1" max="0.9" step="0.05" value="0.6">
+          <span class="control-value" id="val-ecc">60%</span>
+        </div>
+        <div class="control-group">
+          <div class="btn-group" style="margin-top: 0;">
+            <button class="btn btn-secondary" onclick="camSim.reset(); AudioSystem.click();">🔄 重置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 原理說明 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>💡 原理說明</h2>
+      <p>
+        當馬達高速旋轉時，如果軸上有一個<span class="text-cyan" style="font-weight: 700;">不對稱的重物</span>（偏心質量），
+        重物繞轉時會產生<span class="text-magenta" style="font-weight: 700;">離心力</span>，讓整個裝置劇烈振動。
+      </p>
+      <p>
+        這其實就是最簡單的<span class="text-green" style="font-weight: 700;">偏心凸輪</span>！
+        瓶蓋黏在馬達軸上就像一個圓形偏心凸輪，旋轉中心不在正中央，所以轉動時會產生不平衡的振動。
+      </p>
+      <h3>🔗 生活連結</h3>
+      <ul>
+        <li>📱 <strong>手機震動</strong>：手機裡有一顆偏心馬達，來電時高速旋轉產生振動</li>
+        <li>🎮 <strong>遊戲手把震動</strong>：兩顆不同大小的偏心馬達，可以做出不同強度的震動</li>
+        <li>🪥 <strong>電動牙刷</strong>：利用偏心旋轉讓刷頭快速振動清潔牙齒</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 材料清單 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>📦 材料清單</h2>
+      <p>總花費：<span class="text-green" style="font-weight: 700; font-size: 1.2rem;">~$15</span>（只有馬達需要花錢！）</p>
+      <ul class="material-list">
+        <li class="material-item">
+          <span class="material-icon">⚡</span>
+          <span class="material-name">小馬達 3V</span>
+          <span class="material-source">科學材料行</span>
+          <span class="material-cost">~$10</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🔋</span>
+          <span class="material-name">AA 電池 ×1</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🔌</span>
+          <span class="material-name">電線或鋁箔紙</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">💿</span>
+          <span class="material-name">廢光碟 ×1</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🧢</span>
+          <span class="material-name">瓶蓋 ×1（偏心重物）</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🔥</span>
+          <span class="material-name">熱熔膠或雙面膠</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🟤</span>
+          <span class="material-name">橡皮筋（固定電池）</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 步驟教學 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🔧 步驟教學</h2>
+      <ol class="steps-list">
+        <li class="step-item">
+          <div class="step-content">
+            <strong>黏偏心重物</strong>
+            <p>在馬達軸上用熱熔膠或雙面膠黏一個瓶蓋，注意要黏在<span class="text-magenta">偏離中心</span>的位置！這就是振動的關鍵。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>固定馬達</strong>
+            <p>用膠把馬達固定在光碟片上，馬達軸和瓶蓋朝上。光碟就是蟲蟲的身體！</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>綁上電池</strong>
+            <p>用橡皮筋把 AA 電池綁在光碟上，放在馬達旁邊保持平衡。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>簡單接線</strong>
+            <p>把馬達的兩條線分別接到電池的正極和負極。沒有電線？<span class="text-green">用鋁箔紙搓成條狀也行！</span></p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>通電出發！</strong>
+            <p>接上電線的瞬間，光碟蟲蟲就會開始<span class="text-cyan" style="font-weight: 700;">振動前進</span>！🐛💨 在桌面上看牠走～</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 探究問題 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🤔 探究問題</h2>
+      <details class="explore-box">
+        <summary>❓ 瓶蓋黏在不同位置，速度和方向會變嗎？</summary>
+        <p>
+          <strong>會！</strong>瓶蓋越偏離馬達軸中心（偏心距越大），振動就越強烈，蟲蟲跑得越快。
+          試試看把瓶蓋黏在不同距離的位置，用上面的模擬器調整「偏心度」滑桿來預測結果！
+        </p>
+      </details>
+      <details class="explore-box">
+        <summary>❓ 為什麼蟲蟲會往前走，而不是原地轉圈？</summary>
+        <p>
+          因為光碟底面和桌面之間的<strong>摩擦力</strong>有方向性！光碟在振動時，
+          某個方向的摩擦力比較大，就會讓蟲蟲傾向往一個方向移動。
+          如果你在光碟底部貼上不同材質（如毛氈、砂紙），移動方式也會改變喔！
+        </p>
+      </details>
+      <details class="explore-box">
+        <summary>❓ 延伸挑戰：怎樣讓蟲蟲跑更快？</summary>
+        <p>
+          三個方法：1️⃣ 增加偏心距（瓶蓋黏更遠）、2️⃣ 提高轉速（用更高電壓的電池）、
+          3️⃣ 減輕蟲蟲的重量。可以全班一起比賽誰的蟲蟲跑最快！🏁
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <!-- 學習重點 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🎯 學習重點</h2>
+      <ul>
+        <li>⚙️ <strong>偏心旋轉 = 振動</strong>：重心不在旋轉中心的物體高速轉動時，會產生振動</li>
+        <li>📱 <strong>手機震動原理</strong>：手機裡的偏心馬達跟我們的光碟蟲蟲是一樣的原理</li>
+        <li>🔬 <strong>偏心距的影響</strong>：偏心距越大，離心力越強，振動越劇烈</li>
+        <li>🏁 <strong>可以比賽</strong>：全班一起比誰的蟲蟲跑最快，最遠！</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 下載學習單 -->
+  <div class="container" style="text-align: center; padding-bottom: 40px;">
+    <div class="btn-group" style="justify-content: center;">
+      <button class="btn btn-primary" onclick="window.print(); AudioSystem.click();">📝 下載學習單</button>
+      <a href="../index.html" class="btn btn-secondary" onclick="AudioSystem.click();">← 返回首頁</a>
+    </div>
+  </div>
+
+  <!-- 學習單列印區（隱藏，列印時顯示） -->
+  <div class="worksheet-area">
+    <h2 style="text-align: center; margin-bottom: 16px;">📝 實驗4：光碟振動蟲 — 學習紀錄單</h2>
+    <p><strong>姓名：</strong>________________　<strong>日期：</strong>________________　<strong>班級：</strong>________________</p>
+
+    <h3>一、觀察紀錄</h3>
+    <p>瓶蓋黏在不同位置的結果：</p>
+    <div class="lines"></div>
+    <div class="lines"></div>
+    <div class="lines"></div>
+
+    <h3>二、我的蟲蟲表現</h3>
+    <p>蟲蟲跑了多遠？ <span>________________ 公分</span></p>
+    <p>蟲蟲走路的方向是？ <span>________________</span></p>
+    <div class="lines"></div>
+
+    <h3>三、思考問題</h3>
+    <p>為什麼偏心距越大，蟲蟲振動越厲害？</p>
+    <div class="lines"></div>
+    <div class="lines"></div>
+
+    <p>手機裡的震動馬達跟我們的蟲蟲有什麼相同和不同？</p>
+    <div class="lines"></div>
+    <div class="lines"></div>
+
+    <h3>四、我的發現</h3>
+    <div class="lines"></div>
+    <div class="lines"></div>
+    <div class="lines"></div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/cam-simulator.js"></script>
+  <script>
+    // Init particles
+    initParticles('particle-bg');
+
+    // Init cam simulator
+    const camSim = new CamSimulator('cam-sim', {
+      speed: 2,
+      eccentricity: 0.6,
+      camShape: 'circle'
+    });
+    camSim.start();
+
+    // Controls
+    document.getElementById('ctrl-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      camSim.setSpeed(v);
+      document.getElementById('val-speed').textContent = v.toFixed(1) + ' rps';
+    });
+
+    document.getElementById('ctrl-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      camSim.setEccentricity(v);
+      document.getElementById('val-ecc').textContent = Math.round(v * 100) + '%';
+    });
+
+    // Navbar, audio, footer
+    createNavbar('exp4');
+    createAudioToggle();
+    createFooter();
+  </script>
+</body>
+</html>

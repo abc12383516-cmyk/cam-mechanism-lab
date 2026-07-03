@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="凸輪機構實驗室 - 6個互動凸輪科學實驗，適合國小1-6年級學生學習簡單機械原理">
+  <title>凸輪機構實驗室 | Cam Mechanism Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-badge">⚙️ 國小科學實驗教材</div>
+    <h1 class="hero-title">凸輪機構實驗室</h1>
+    <p class="hero-subtitle">
+      用回收材料探索簡單機械的奧秘！<br>
+      旋轉運動 → 直線運動，6 個超有趣的凸輪實驗等你來挑戰
+    </p>
+    <div class="btn-group" style="justify-content: center;">
+      <a href="#experiments" class="btn btn-primary" onclick="AudioSystem.click()">🔬 開始探索</a>
+      <a href="quiz.html" class="btn btn-secondary" onclick="AudioSystem.click()">🎮 直接測驗</a>
+      <a href="slides.html" class="btn btn-magenta" onclick="AudioSystem.click()">📊 簡報模式</a>
+    </div>
+  </section>
+
+  <!-- Cam Principle Section -->
+  <section class="container" style="padding-bottom: 40px;">
+    <h2 class="section-title">🔧 什麼是凸輪？</h2>
+    <div class="simulator-section">
+      <canvas id="demo-cam" class="simulator-canvas" style="height: 300px;"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="demo-speed" min="0.1" max="3" step="0.1" value="0.8">
+          <span class="control-value" id="demo-speed-val">0.8 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度</span>
+          <input type="range" id="demo-ecc" min="0.05" max="0.8" step="0.05" value="0.35">
+          <span class="control-value" id="demo-ecc-val">35%</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">凸輪形狀</span>
+          <select id="demo-shape" style="background: rgba(0,0,0,0.3); color: var(--cyan); border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem;">
+            <option value="ellipse">橢圓形</option>
+            <option value="circle">圓形偏心</option>
+            <option value="heart">心形</option>
+            <option value="triangle">三角圓角</option>
+            <option value="egg">蛋形</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="content-section" style="text-align: center;">
+      <p style="font-size: 1.1rem;">
+        凸輪是一種<span class="text-cyan" style="font-weight: 700;">簡單機械</span>，它能把<span class="text-magenta" style="font-weight: 700;">旋轉運動</span>轉換成<span class="text-green" style="font-weight: 700;">上下直線運動</span>。
+        <br>就像打地鼠遊戲機裡的地鼠會彈上來一樣！
+      </p>
+    </div>
+  </section>
+
+  <!-- Experiments Grid -->
+  <section class="container" id="experiments">
+    <h2 class="section-title">🧪 6 大實驗</h2>
+    <p class="section-subtitle">點擊任一實驗卡片，開始你的凸輪探索之旅！</p>
+
+    <div class="cards-grid">
+      <!-- Experiment 1 -->
+      <a href="experiments/whack-a-mole.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">🐹</span>
+        <h3 class="card-title">瓶蓋凸輪打地鼠</h3>
+        <p class="card-desc">用寶特瓶蓋做凸輪，轉動把手讓地鼠輪流彈出！最經典的凸輪應用。</p>
+        <div class="card-meta">
+          <span class="card-tag tag-grade">1-3 年級</span>
+          <span class="card-tag tag-cost">💰 $0</span>
+          <span class="card-tag tag-time">⏱ 25 分鐘</span>
+          <span class="card-tag tag-difficulty">⭐</span>
+        </div>
+      </a>
+
+      <!-- Experiment 2 -->
+      <a href="experiments/wave-machine.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">🌊</span>
+        <h3 class="card-title">紙捲軸海浪機</h3>
+        <p class="card-desc">衛生紙捲筒壓扁當凸輪，錯開角度安裝，轉動就能看到美麗的波浪！</p>
+        <div class="card-meta">
+          <span class="card-tag tag-grade">2-4 年級</span>
+          <span class="card-tag tag-cost">💰 $0</span>
+          <span class="card-tag tag-time">⏱ 30 分鐘</span>
+          <span class="card-tag tag-difficulty">⭐⭐</span>
+        </div>
+      </a>
+
+      <!-- Experiment 3 -->
+      <a href="experiments/dancing-puppet.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">💃</span>
+        <h3 class="card-title">紙杯跳舞人偶</h3>
+        <p class="card-desc">不同形狀的凸輪讓人偶用不同節奏跳舞！探索形狀與運動的關係。</p>
+        <div class="card-meta">
+          <span class="card-tag tag-grade">3-5 年級</span>
+          <span class="card-tag tag-cost">💰 $0</span>
+          <span class="card-tag tag-time">⏱ 35 分鐘</span>
+          <span class="card-tag tag-difficulty">⭐⭐</span>
+        </div>
+      </a>
+
+      <!-- Experiment 4 -->
+      <a href="experiments/vibration-bug.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">🐛</span>
+        <h3 class="card-title">光碟振動蟲</h3>
+        <p class="card-desc">馬達上的偏心重物讓光碟蟲蟲振動前進！跟手機震動一樣的原理。</p>
+        <div class="card-meta">
+          <span class="card-tag tag-grade">1-3 年級</span>
+          <span class="card-tag tag-cost">💰 ~$15</span>
+          <span class="card-tag tag-time">⏱ 15 分鐘</span>
+          <span class="card-tag tag-difficulty">⭐</span>
+        </div>
+      </a>
+
+      <!-- Experiment 5 -->
+      <a href="experiments/circus.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">🎪</span>
+        <h3 class="card-title">回收物馬戲團</h3>
+        <p class="card-desc">全組合作！用多種凸輪同時驅動翹翹板、盪鞦韆等表演場景。</p>
+        <div class="card-meta">
+          <span class="card-tag tag-grade">4-6 年級</span>
+          <span class="card-tag tag-cost">💰 $0</span>
+          <span class="card-tag tag-time">⏱ 50 分鐘</span>
+          <span class="card-tag tag-difficulty">⭐⭐⭐</span>
+        </div>
+      </a>
+
+      <!-- Experiment 6 -->
+      <a href="experiments/cam-shapes.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">🔬</span>
+        <h3 class="card-title">凸輪形狀大實驗</h3>
+        <p class="card-desc">比較 5 種凸輪形狀的運動曲線差異，用科學方法記錄數據做分析！</p>
+        <div class="card-meta">
+          <span class="card-tag tag-grade">4-6 年級</span>
+          <span class="card-tag tag-cost">💰 $0</span>
+          <span class="card-tag tag-time">⏱ 40 分鐘</span>
+          <span class="card-tag tag-difficulty">⭐⭐</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <section class="container" style="padding-bottom: 80px;">
+    <h2 class="section-title">📚 更多功能</h2>
+    <div class="cards-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+      <a href="quiz.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">🎮</span>
+        <h3 class="card-title">互動測驗</h3>
+        <p class="card-desc">36 題隨機抽考，看看你對凸輪了解多少！即時計分 + 詳細解說。</p>
+      </a>
+      <a href="slides.html" class="card" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">📊</span>
+        <h3 class="card-title">簡報模式</h3>
+        <p class="card-desc">按鍵盤 ← → 切換投影片，適合課堂教學使用。支援全螢幕。</p>
+      </a>
+      <div class="card" onclick="printWorksheet()" style="cursor: pointer;" onmouseenter="AudioSystem.hover()">
+        <span class="card-icon">📝</span>
+        <h3 class="card-title">學習單下載</h3>
+        <p class="card-desc">每個實驗都有可列印的學習單，包含材料清單、步驟和觀察記錄表。</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/audio.js"></script>
+  <script src="js/cam-simulator.js"></script>
+  <script>
+    // Init particle background
+    initParticles('particle-bg');
+
+    // Init demo cam simulator
+    const demoCam = new CamSimulator('demo-cam', {
+      speed: 0.8,
+      eccentricity: 0.35,
+      camShape: 'ellipse',
+    });
+    demoCam.start();
+
+    // Controls
+    document.getElementById('demo-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      demoCam.setSpeed(v);
+      document.getElementById('demo-speed-val').textContent = v.toFixed(1) + ' rps';
+    });
+
+    document.getElementById('demo-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      demoCam.setEccentricity(v);
+      document.getElementById('demo-ecc-val').textContent = Math.round(v * 100) + '%';
+    });
+
+    document.getElementById('demo-shape').addEventListener('change', e => {
+      demoCam.setShape(e.target.value);
+      AudioSystem.click();
+    });
+
+    // Navbar & footer
+    createNavbar('home');
+    createAudioToggle();
+    createFooter();
+
+    // Worksheet print
+    function printWorksheet() {
+      AudioSystem.click();
+      alert('請先進入各實驗頁面，再點擊「下載學習單」按鈕！');
+    }
+
+    // Sound on card click
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => AudioSystem.click());
+    });
+  </script>
+</body>
+</html>

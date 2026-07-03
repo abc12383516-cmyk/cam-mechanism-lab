@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="紙杯跳舞人偶 - 不同形狀凸輪讓人偶用不同節奏跳舞！探索形狀與運動的關係。">
+  <title>紙杯跳舞人偶 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .multi-sim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .multi-sim-cell {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .multi-sim-cell canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-sm);
+      display: block;
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .multi-sim-label {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      color: var(--cyan);
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+    .shape-selector {
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--cyan);
+      border: 1px solid var(--glass-border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .shape-selector:hover,
+    .shape-selector:focus {
+      border-color: rgba(0, 245, 255, 0.5);
+      box-shadow: var(--glow-cyan);
+    }
+    @media (max-width: 768px) {
+      .multi-sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Page Header -->
+  <div class="container">
+    <div class="page-header">
+      <a href="../index.html" class="back-link">← 回到首頁</a>
+      <h1 class="page-title">💃 紙杯跳舞人偶</h1>
+      <p class="page-desc">不同形狀的凸輪讓人偶用不同節奏跳舞！探索形狀與運動的關係。</p>
+    </div>
+
+    <!-- Multi-Cam Shape Comparison Simulator -->
+    <div class="simulator-section">
+      <h2 style="font-family: var(--font-display); font-size: 1rem; color: var(--cyan); margin-bottom: 16px; letter-spacing: 1px;">
+        🔄 三種凸輪形狀比較（同步旋轉）
+      </h2>
+      <div class="multi-sim-grid">
+        <div class="multi-sim-cell">
+          <canvas id="cam-ellipse"></canvas>
+          <div class="multi-sim-label">橢圓形</div>
+        </div>
+        <div class="multi-sim-cell">
+          <canvas id="cam-heart"></canvas>
+          <div class="multi-sim-label">心形</div>
+        </div>
+        <div class="multi-sim-cell">
+          <canvas id="cam-triangle"></canvas>
+          <div class="multi-sim-label">三角圓角</div>
+        </div>
+      </div>
+
+      <h2 style="font-family: var(--font-display); font-size: 1rem; color: var(--magenta); margin-bottom: 16px; margin-top: 28px; letter-spacing: 1px;">
+        🎛️ 互動模擬器 — 切換形狀觀察運動
+      </h2>
+      <canvas id="exp-cam" class="simulator-canvas"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">凸輪形狀</span>
+          <select id="ctrl-shape" class="shape-selector">
+            <option value="ellipse">🔵 橢圓形</option>
+            <option value="circle">⚪ 圓形偏心</option>
+            <option value="heart">💜 心形</option>
+            <option value="triangle">🔺 三角圓角</option>
+            <option value="egg">🥚 蛋形</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="ctrl-speed" min="0.1" max="3" step="0.1" value="0.6">
+          <span class="control-value" id="val-speed">0.6 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度</span>
+          <input type="range" id="ctrl-ecc" min="0.05" max="0.8" step="0.05" value="0.4">
+          <span class="control-value" id="val-ecc">40%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 原理說明 -->
+    <div class="content-section">
+      <h2>🔬 原理說明</h2>
+      <p>
+        不同<span class="text-cyan" style="font-weight:700;">形狀</span>的凸輪 → 不同的<span class="text-magenta" style="font-weight:700;">運動節奏</span> → 人偶用不同的<span class="text-green" style="font-weight:700;">舞步</span>跳舞！
+      </p>
+      <h3>形狀決定節奏</h3>
+      <p>
+        凸輪的形狀決定了從動桿的「位移-時間曲線」。不同的曲線就像不同的音樂節拍：
+      </p>
+      <ul>
+        <li><span class="text-cyan">橢圓形</span>：平滑的上下運動，像慢華爾滋 🎵</li>
+        <li><span class="text-magenta">心形</span>：快升慢降，像彈跳的嘻哈舞 🎶</li>
+        <li><span class="text-green">三角圓角</span>：三次起伏，像快節奏的搖滾 🎸</li>
+        <li><span style="color: var(--yellow);">圓形偏心</span>：均勻的正弦波，像搖籃曲 🎼</li>
+        <li><span style="color: var(--orange);">蛋形</span>：一端高一端低，像不對稱的跛行 🦶</li>
+      </ul>
+      <h3>工程師的設計工具</h3>
+      <p>
+        在真正的工程設計中，工程師會根據機器需要的運動方式，精心設計凸輪的形狀。例如汽車引擎的凸輪軸，每個凸輪的形狀都經過精密計算，控制氣門的開閉時機和速度！
+      </p>
+    </div>
+
+    <!-- 材料清單 -->
+    <div class="content-section">
+      <h2>📦 材料清單</h2>
+      <ul class="material-list">
+        <li class="material-item">
+          <span class="material-icon">☕</span>
+          <span class="material-name">紙杯 ×2（倒扣當支架）</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">📦</span>
+          <span class="material-name">厚紙板（快遞箱）</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥢</span>
+          <span class="material-name">免洗筷 ×4 根</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🎨</span>
+          <span class="material-name">紙 + 彩色筆（畫人偶）</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">✂️</span>
+          <span class="material-name">膠帶 + 剪刀</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">📎</span>
+          <span class="material-name">迴紋針 ×幾個</span>
+          <span class="material-source">文具盒</span>
+          <span class="material-cost">$0</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 步驟教學 -->
+    <div class="content-section">
+      <h2>📝 步驟教學</h2>
+      <ol class="steps-list">
+        <li class="step-item">
+          <div class="step-content">
+            <strong>剪凸輪形狀</strong><br>
+            用厚紙板剪出 3 種不同形狀的凸輪：<span class="text-cyan">圓形偏心</span>、<span class="text-magenta">橢圓形</span>、<span class="text-green">心形</span>。每個直徑約 6-8 公分。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>串在主軸上</strong><br>
+            全部串在同一根主軸筷子上，每個凸輪用膠帶牢牢固定。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>搭建支架</strong><br>
+            兩個紙杯倒扣當支架，主軸穿過杯壁。確保主軸能順暢轉動。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>裝從動桿</strong><br>
+            短筷子頂在凸輪上，頂端貼上畫好的紙人偶。每個人偶可以畫不同造型！
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>加回復彈簧</strong><br>
+            迴紋針彎成小彈簧，幫助人偶回彈下來。或用橡皮筋也可以。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>轉動把手 → 三個人偶用不同節奏跳舞！💃🕺🩰</strong><br>
+            觀察每個人偶的動作有什麼不同？哪個跳最高？哪個最滑順？
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <!-- 探究問題 -->
+    <div class="content-section">
+      <h2>🤔 探究問題</h2>
+
+      <details class="explore-box">
+        <summary>❓ 什麼形狀能讓人偶跳最高？</summary>
+        <p>
+          <span class="text-green" style="font-weight:700;">偏心距最大的形狀</span>！凸輪輪廓的最高點和最低點差距越大，從動桿的行程就越長，人偶就跳得越高。
+          用上方模擬器切換不同形狀，觀察位移曲線的振幅差異。
+        </p>
+      </details>
+
+      <details class="explore-box">
+        <summary>❓ 能不能自己發明新的凸輪形狀？</summary>
+        <p>
+          當然可以！試試看<span class="text-cyan" style="font-weight:700;">星形</span>、<span class="text-magenta" style="font-weight:700;">雲朵形</span>、甚至<span class="text-green" style="font-weight:700;">不規則形</span>。
+          只要記住一個原則：形狀的輪廓從中心到邊緣的距離要有變化，才能產生位移。
+          你發明的形狀會讓人偶做出什麼樣的新舞步呢？🤩
+        </p>
+      </details>
+
+      <details class="explore-box">
+        <summary>❓ 汽車引擎裡的凸輪長什麼樣？</summary>
+        <p>
+          汽車引擎的<span class="text-magenta" style="font-weight:700;">凸輪軸</span>通常是蛋形或特殊曲線形狀，設計成能讓氣門快速打開、短暫停留、再平順關閉。
+          不同的凸輪形狀會影響引擎的馬力和油耗。跑車和家用車的凸輪形狀就不一樣！
+        </p>
+      </details>
+    </div>
+
+    <!-- 學習重點 -->
+    <div class="content-section">
+      <h2>🎯 學習重點</h2>
+      <ul>
+        <li><span class="text-cyan" style="font-weight:700;">凸輪形狀 = 運動節奏</span>：這是最重要的工程設計概念——形狀決定功能</li>
+        <li><span class="text-magenta" style="font-weight:700;">形狀設計思維</span>：工程師透過設計凸輪形狀來控制機器的運動方式</li>
+        <li><span class="text-green" style="font-weight:700;">連結汽車引擎凸輪軸</span>：你做的實驗和真正的汽車引擎原理一模一樣！</li>
+      </ul>
+    </div>
+
+    <!-- 下載學習單 -->
+    <div class="btn-group" style="justify-content: center; padding-bottom: 40px;">
+      <button class="btn btn-primary" onclick="window.print(); AudioSystem.click();">📄 下載學習單</button>
+      <a href="../index.html" class="btn btn-secondary">← 回到首頁</a>
+    </div>
+
+    <!-- 學習單 (列印用) -->
+    <div class="worksheet-area">
+      <h2 style="text-align:center; margin-bottom:16px;">📝 紙杯跳舞人偶 — 觀察記錄學習單</h2>
+      <p><strong>姓名：</strong>________________　<strong>日期：</strong>________________</p>
+
+      <h3>一、預測</h3>
+      <p>你覺得不同形狀的凸輪會讓人偶做出什麼不同的動作？</p>
+      <p>圓形偏心：________________</p>
+      <p>橢圓形：________________</p>
+      <p>心形：________________</p>
+
+      <h3>二、觀察記錄</h3>
+      <p>在下表中記錄每種凸輪形狀的觀察結果：</p>
+      <table style="width:100%; border-collapse:collapse; margin:12px 0;">
+        <tr style="border-bottom:2px solid #333;">
+          <th style="padding:8px; text-align:left;">凸輪形狀</th>
+          <th style="padding:8px; text-align:left;">人偶彈跳高度</th>
+          <th style="padding:8px; text-align:left;">運動感覺（平順/急促/不規則）</th>
+        </tr>
+        <tr style="border-bottom:1px dashed #bbb;"><td style="padding:8px;">圓形偏心</td><td style="padding:8px;">　</td><td style="padding:8px;">　</td></tr>
+        <tr style="border-bottom:1px dashed #bbb;"><td style="padding:8px;">橢圓形</td><td style="padding:8px;">　</td><td style="padding:8px;">　</td></tr>
+        <tr style="border-bottom:1px dashed #bbb;"><td style="padding:8px;">心形</td><td style="padding:8px;">　</td><td style="padding:8px;">　</td></tr>
+      </table>
+
+      <h3>三、畫出位移曲線</h3>
+      <p>觀察模擬器的位移-時間曲線，嘗試畫出每種形狀的曲線：</p>
+      <div class="lines"></div><div class="lines"></div><div class="lines"></div><div class="lines"></div>
+
+      <h3>四、設計新凸輪</h3>
+      <p>畫出你自己發明的凸輪形狀，並預測它會讓人偶做什麼動作：</p>
+      <div class="lines"></div><div class="lines"></div><div class="lines"></div>
+    </div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/cam-simulator.js"></script>
+  <script>
+    // Init
+    initParticles('particle-bg');
+    createNavbar('exp3');
+    createAudioToggle();
+    createFooter();
+
+    // --- Side-by-side comparison simulators ---
+    const compShapes = [
+      { id: 'cam-ellipse', shape: 'ellipse' },
+      { id: 'cam-heart', shape: 'heart' },
+      { id: 'cam-triangle', shape: 'triangle' }
+    ];
+
+    const compSims = compShapes.map(cfg => {
+      const s = new CamSimulator(cfg.id, {
+        speed: 0.6,
+        eccentricity: 0.4,
+        camShape: cfg.shape,
+        numCams: 1,
+        showTrace: true,
+        showFollower: true
+      });
+      return s;
+    });
+
+    // Start all comparison sims
+    compSims.forEach(s => s.start());
+
+    // --- Main interactive simulator ---
+    const sim = new CamSimulator('exp-cam', {
+      speed: 0.6,
+      eccentricity: 0.4,
+      camShape: 'ellipse',
+      numCams: 1,
+      showTrace: true,
+      showFollower: true
+    });
+    sim.start();
+
+    // Shape selector
+    document.getElementById('ctrl-shape').addEventListener('change', e => {
+      sim.setShape(e.target.value);
+      AudioSystem.click();
+    });
+
+    // Speed
+    document.getElementById('ctrl-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      sim.setSpeed(v);
+      // Also sync comparison sims for fair comparison
+      compSims.forEach(s => s.setSpeed(v));
+      document.getElementById('val-speed').textContent = v.toFixed(1) + ' rps';
+    });
+
+    // Eccentricity
+    document.getElementById('ctrl-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      sim.setEccentricity(v);
+      compSims.forEach(s => s.setEccentricity(v));
+      document.getElementById('val-ecc').textContent = Math.round(v * 100) + '%';
+    });
+  </script>
+</body>
+</html>

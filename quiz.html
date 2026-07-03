@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="凸輪機構實驗室 - 互動測驗，36題題庫隨機抽考">
+  <title>互動測驗 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* --- Quiz-specific styles --- */
+    .quiz-start-screen {
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .quiz-start-screen .hero-title { margin-bottom: 12px; }
+    .quiz-start-screen .hero-subtitle { margin-bottom: 32px; }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 800px;
+      margin-bottom: 32px;
+    }
+    .mode-card {
+      background: var(--bg-card);
+      border: 2px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .mode-card:hover, .mode-card.selected {
+      border-color: var(--cyan);
+      background: var(--bg-card-hover);
+      box-shadow: var(--glow-cyan);
+      transform: translateY(-4px);
+    }
+    .mode-card .mode-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .mode-card .mode-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .mode-card .mode-desc { font-size: 0.85rem; color: var(--text-secondary); }
+
+    .exp-select-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 600px;
+      margin-bottom: 24px;
+    }
+    .exp-select-btn {
+      padding: 12px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .exp-select-btn:hover, .exp-select-btn.selected {
+      border-color: var(--magenta);
+      background: rgba(255, 0, 255, 0.1);
+      color: var(--magenta);
+    }
+    .exp-select-btn .exp-icon { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+
+    .quiz-area { display: none; }
+    .quiz-area.active { display: block; }
+
+    .question-number {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      color: var(--magenta);
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .answer-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .answer-btn .answer-letter {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      color: var(--cyan);
+      min-width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 245, 255, 0.3);
+      flex-shrink: 0;
+    }
+    .answer-btn.correct .answer-letter {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(0, 255, 136, 0.2);
+    }
+    .answer-btn.wrong .answer-letter {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(255, 51, 102, 0.2);
+    }
+    .answer-btn.show-correct {
+      background: rgba(0, 255, 136, 0.08);
+      border-color: rgba(0, 255, 136, 0.4);
+    }
+    .answer-btn.show-correct .answer-letter {
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .answer-btn.disabled { pointer-events: none; }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      animation: score-pop 0.6s var(--transition-bounce);
+    }
+    .result-details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 300px;
+      margin: 24px auto;
+    }
+    .result-stat {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .result-stat .stat-value {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--cyan);
+    }
+    .result-stat .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .exp-select-grid { grid-template-columns: repeat(2, 1fr); }
+      .result-details { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <div class="container" style="padding-top: 100px; padding-bottom: 80px;">
+
+    <!-- ===== START SCREEN ===== -->
+    <div id="quiz-start" class="quiz-start-screen">
+      <div class="hero-badge">🎮 凸輪知識大挑戰</div>
+      <h1 class="hero-title" style="font-size: clamp(1.6rem, 4vw, 2.5rem);">互動測驗</h1>
+      <p class="hero-subtitle">從 36 題題庫中隨機抽 10 題，測試你對凸輪機構的了解！<br>選擇測驗範圍，準備好就開始吧 ⚡</p>
+
+      <div class="mode-cards">
+        <div class="mode-card selected" data-mode="all" onclick="selectMode('all', this)">
+          <span class="mode-icon">🌟</span>
+          <div class="mode-title">全部範圍</div>
+          <div class="mode-desc">6 個實驗共 36 題隨機抽 10 題</div>
+        </div>
+        <div class="mode-card" data-mode="single" onclick="selectMode('single', this)">
+          <span class="mode-icon">🎯</span>
+          <div class="mode-title">選擇單一實驗</div>
+          <div class="mode-desc">針對特定實驗複習</div>
+        </div>
+      </div>
+
+      <div id="exp-select" class="exp-select-grid" style="display: none;">
+        <button class="exp-select-btn" data-exp="0" onclick="selectExp(0, this)">
+          <span class="exp-icon">🐹</span>打地鼠
+        </button>
+        <button class="exp-select-btn" data-exp="1" onclick="selectExp(1, this)">
+          <span class="exp-icon">🌊</span>海浪機
+        </button>
+        <button class="exp-select-btn" data-exp="2" onclick="selectExp(2, this)">
+          <span class="exp-icon">💃</span>跳舞人偶
+        </button>
+        <button class="exp-select-btn" data-exp="3" onclick="selectExp(3, this)">
+          <span class="exp-icon">🐛</span>振動蟲
+        </button>
+        <button class="exp-select-btn" data-exp="4" onclick="selectExp(4, this)">
+          <span class="exp-icon">🎪</span>馬戲團
+        </button>
+        <button class="exp-select-btn" data-exp="5" onclick="selectExp(5, this)">
+          <span class="exp-icon">🔬</span>形狀實驗
+        </button>
+      </div>
+
+      <button class="btn btn-primary" id="start-btn" onclick="startQuiz()" style="font-size: 1.1rem; padding: 16px 40px;">
+        🚀 開始測驗
+      </button>
+    </div>
+
+    <!-- ===== QUIZ AREA ===== -->
+    <div id="quiz-area" class="quiz-area">
+      <div class="quiz-container">
+        <!-- Header -->
+        <div class="quiz-header">
+          <div>
+            <span class="quiz-progress" id="q-progress">第 1 / 10 題</span>
+            <div class="quiz-progress-bar">
+              <div class="quiz-progress-fill" id="q-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <span class="quiz-score" id="q-score">✅ 0 分</span>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card" id="q-card">
+          <div class="question-number" id="q-number"></div>
+          <div class="question-text" id="q-text"></div>
+          <div class="answer-options" id="q-options"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESULT SCREEN ===== -->
+    <div id="quiz-result" class="quiz-area">
+      <div class="quiz-container">
+        <div class="question-card quiz-result">
+          <div class="result-emoji" id="r-emoji">🎉</div>
+          <div class="result-score" id="r-score">10 / 10</div>
+          <div class="result-message" id="r-message">完美！</div>
+
+          <div class="result-details">
+            <div class="result-stat">
+              <div class="stat-value" id="r-correct">10</div>
+              <div class="stat-label">答對</div>
+            </div>
+            <div class="result-stat">
+              <div class="stat-value" id="r-wrong">0</div>
+              <div class="stat-label">答錯</div>
+            </div>
+          </div>
+
+          <div class="btn-group" style="justify-content: center; margin-top: 32px;">
+            <button class="btn btn-primary" onclick="resetQuiz()">🔄 再測一次</button>
+            <a href="index.html" class="btn btn-secondary">🏠 回首頁</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/cam-simulator.js"></script>
+  <script>
+    // ===== QUESTION BANK =====
+    const questionBank = [
+      // --- Experiment 1: 打地鼠 (index 0-5) ---
+      { q: '凸輪的主要功能是什麼？', options: ['把旋轉運動變成直線運動', '加速運動', '減速運動', '改變方向'], answer: 0, exp: 0 },
+      { q: '瓶蓋要怎麼穿才能當凸輪？', options: ['穿正中心', '偏離中心穿', '穿邊邊', '不用穿洞'], answer: 1, exp: 0 },
+      { q: '為什麼地鼠會輪流彈出？', options: ['用了不同大小的瓶蓋', '每個瓶蓋轉不同角度', '用了不同顏色的瓶蓋', '隨機的'], answer: 1, exp: 0 },
+      { q: '橡皮筋在打地鼠機中的作用是？', options: ['裝飾', '固定瓶蓋', '讓地鼠彈回來', '連接主軸'], answer: 2, exp: 0 },
+      { q: '如果筷子穿過瓶蓋正中心，會怎樣？', options: ['轉更快', '地鼠跳更高', '地鼠不會上下動', '會壞掉'], answer: 2, exp: 0 },
+      { q: '「偏心」在凸輪中是什麼意思？', options: ['心情不好', '旋轉中心不在幾何中心', '凸輪壞了', '凸輪太小'], answer: 1, exp: 0 },
+
+      // --- Experiment 2: 海浪機 (index 6-11) ---
+      { q: '衛生紙捲筒壓扁後變成什麼形狀？', options: ['圓形', '三角形', '橢圓形', '正方形'], answer: 2, exp: 1 },
+      { q: '海浪效果的關鍵是什麼？', options: ['凸輪大小不同', '凸輪角度錯開', '轉速很快', '用很多膠帶'], answer: 1, exp: 1 },
+      { q: '如果所有凸輪角度都一樣，會看到什麼？', options: ['海浪', '所有吸管同時上下', '不會動', '會壞掉'], answer: 1, exp: 1 },
+      { q: '「相位差」是什麼意思？', options: ['每個凸輪的大小不同', '每個凸輪安裝的角度不同', '凸輪的顏色不同', '轉動的速度不同'], answer: 1, exp: 1 },
+      { q: '波浪的「波長」跟什麼有關？', options: ['凸輪的大小', '凸輪之間的角度差', '紙箱的大小', '吸管的長度'], answer: 1, exp: 1 },
+      { q: '自然界中什麼現象跟海浪機類似？', options: ['下雨', '海浪和聲波', '下雪', '颱風'], answer: 1, exp: 1 },
+
+      // --- Experiment 3: 跳舞人偶 (index 12-17) ---
+      { q: '不同形狀的凸輪會造成什麼不同？', options: ['顏色不同', '聲音不同', '運動節奏不同', '溫度不同'], answer: 2, exp: 2 },
+      { q: '圓形偏心凸輪的運動特點是？', options: ['快上快下', '平穩上下', '只往上', '不會動'], answer: 1, exp: 2 },
+      { q: '心形凸輪的運動特點是？', options: ['平穩', '只往下', '有彈跳感', '不會動'], answer: 2, exp: 2 },
+      { q: '迴紋針在實驗中的作用是？', options: ['裝飾', '當凸輪', '當彈簧幫人偶回彈', '固定紙杯'], answer: 2, exp: 2 },
+      { q: '汽車引擎中的凸輪軸用來做什麼？', options: ['驅動輪子', '控制氣門開關', '加油', '發電'], answer: 1, exp: 2 },
+      { q: '要讓人偶跳最高，應該怎麼做？', options: ['用最小的凸輪', '用偏心距最大的凸輪', '轉得更慢', '用更重的人偶'], answer: 1, exp: 2 },
+
+      // --- Experiment 4: 振動蟲 (index 18-23) ---
+      { q: '偏心輪旋轉會產生什麼？', options: ['光', '熱', '振動', '聲音'], answer: 2, exp: 3 },
+      { q: '手機震動是什麼原理？', options: ['電磁鐵', '偏心馬達', '彈簧', '氣壓'], answer: 1, exp: 3 },
+      { q: '蟲蟲為什麼會往前走？', options: ['風吹的', '接觸面摩擦力有方向性', '電池推的', '磁力'], answer: 1, exp: 3 },
+      { q: '瓶蓋黏在離馬達軸越遠的位置，振動會？', options: ['越小', '越大', '不變', '停止'], answer: 1, exp: 3 },
+      { q: '這個實驗中唯一需要花錢買的是？', options: ['光碟', '電池', '小馬達', '瓶蓋'], answer: 2, exp: 3 },
+      { q: '如果偏心重物的重量增加，會怎樣？', options: ['不動', '振動更強', '振動更弱', '飛走'], answer: 1, exp: 3 },
+
+      // --- Experiment 5: 馬戲團 (index 24-29) ---
+      { q: '為什麼一個把手能讓所有表演同時動？', options: ['用了很多馬達', '共用一根主軸', '用了遙控器', '巧合'], answer: 1, exp: 4 },
+      { q: '要讓某個表演動作更大，應該？', options: ['加速轉動', '用更大偏心距的凸輪', '加更多膠帶', '換更大的紙箱'], answer: 1, exp: 4 },
+      { q: '連桿機構的作用是？', options: ['裝飾', '把直線運動轉換成其他運動', '固定凸輪', '讓顏色更好看'], answer: 1, exp: 4 },
+      { q: '這個實驗最適合用什麼方式進行？', options: ['一個人做', '分組合作', '看影片', '畫圖'], answer: 1, exp: 4 },
+      { q: '工廠自動化機械跟馬戲團實驗有什麼共通點？', options: ['都很大', '都用一個動力源驅動多種動作', '都很貴', '都需要電'], answer: 1, exp: 4 },
+      { q: '「複合機械系統」是什麼意思？', options: ['很複雜的機器', '多種簡單機械組合在一起', '壞掉的機器', '電腦控制的機器'], answer: 1, exp: 4 },
+
+      // --- Experiment 6: 形狀實驗 (index 30-35) ---
+      { q: '科學實驗中「控制變因」是什麼意思？', options: ['控制溫度', '每次只改變一個條件', '控制時間', '控制大小'], answer: 1, exp: 5 },
+      { q: '在凸輪實驗中，如果要比較形狀的影響，什麼應該保持不變？', options: ['形狀', '轉速和偏心距', '顏色', '大小'], answer: 1, exp: 5 },
+      { q: '對稱橢圓凸輪的上升和下降速度有什麼特點？', options: ['上升快下降慢', '上升慢下降快', '上升和下降速度一樣', '不會動'], answer: 2, exp: 5 },
+      { q: '運動曲線圖的橫軸代表什麼？', options: ['距離', '時間', '速度', '溫度'], answer: 1, exp: 5 },
+      { q: '運動曲線圖的縱軸代表什麼？', options: ['時間', '速度', '位移/高度', '溫度'], answer: 2, exp: 5 },
+      { q: '這個實驗最適合拿來做什麼？', options: ['美術作品', '科展題目', '音樂演奏', '體育比賽'], answer: 1, exp: 5 },
+    ];
+
+    const expNames = ['🐹 打地鼠', '🌊 海浪機', '💃 跳舞人偶', '🐛 振動蟲', '🎪 馬戲團', '🔬 形狀實驗'];
+    const letters = ['A', 'B', 'C', 'D'];
+
+    // ===== STATE =====
+    let quizMode = 'all'; // 'all' or 'single'
+    let selectedExp = -1;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // ===== MODE SELECTION =====
+    function selectMode(mode, el) {
+      quizMode = mode;
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      AudioSystem.click();
+
+      const expGrid = document.getElementById('exp-select');
+      if (mode === 'single') {
+        expGrid.style.display = 'grid';
+        // auto-select first if none selected
+        if (selectedExp === -1) selectExp(0, expGrid.querySelector('[data-exp="0"]'));
+      } else {
+        expGrid.style.display = 'none';
+        selectedExp = -1;
+      }
+    }
+
+    function selectExp(idx, el) {
+      selectedExp = idx;
+      document.querySelectorAll('.exp-select-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      AudioSystem.click();
+    }
+
+    // ===== QUIZ LOGIC =====
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz() {
+      AudioSystem.click();
+
+      let pool;
+      if (quizMode === 'single' && selectedExp >= 0) {
+        pool = questionBank.filter(q => q.exp === selectedExp);
+      } else {
+        pool = [...questionBank];
+      }
+
+      // Pick 10 random (or all 6 if single experiment)
+      const shuffled = shuffleArray(pool);
+      currentQuestions = shuffled.slice(0, Math.min(10, shuffled.length));
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+
+      document.getElementById('quiz-start').style.display = 'none';
+      document.getElementById('quiz-result').classList.remove('active');
+      document.getElementById('quiz-area').classList.add('active');
+
+      updateProgress();
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+
+      document.getElementById('q-number').textContent = `來自：${expNames[q.exp]}`;
+      document.getElementById('q-text').textContent = `${currentIndex + 1}. ${q.q}`;
+
+      const optionsEl = document.getElementById('q-options');
+      optionsEl.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.innerHTML = `<span class="answer-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => handleAnswer(i, btn));
+        optionsEl.appendChild(btn);
+      });
+
+      answered = false;
+    }
+
+    function handleAnswer(selected, btnEl) {
+      if (answered) return;
+      answered = true;
+
+      const q = currentQuestions[currentIndex];
+      const allBtns = document.querySelectorAll('.answer-btn');
+
+      // Disable all buttons
+      allBtns.forEach(b => b.classList.add('disabled'));
+
+      if (selected === q.answer) {
+        // Correct
+        btnEl.classList.add('correct');
+        score++;
+        AudioSystem.correct();
+        document.getElementById('q-score').textContent = `✅ ${score} 分`;
+
+        setTimeout(nextQuestion, 1000);
+      } else {
+        // Wrong
+        btnEl.classList.add('wrong');
+        AudioSystem.wrong();
+
+        // Show correct answer
+        allBtns[q.answer].classList.add('show-correct');
+
+        setTimeout(nextQuestion, 1500);
+      }
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      updateProgress();
+
+      if (currentIndex >= currentQuestions.length) {
+        showResult();
+      } else {
+        showQuestion();
+      }
+    }
+
+    function updateProgress() {
+      const total = currentQuestions.length;
+      const progress = currentIndex / total;
+      document.getElementById('q-progress').textContent = `第 ${Math.min(currentIndex + 1, total)} / ${total} 題`;
+      document.getElementById('q-progress-fill').style.width = `${progress * 100}%`;
+      document.getElementById('q-score').textContent = `✅ ${score} 分`;
+    }
+
+    function showResult() {
+      document.getElementById('quiz-area').classList.remove('active');
+      document.getElementById('quiz-result').classList.add('active');
+
+      const total = currentQuestions.length;
+      const wrong = total - score;
+
+      document.getElementById('r-score').textContent = `${score} / ${total}`;
+      document.getElementById('r-correct').textContent = score;
+      document.getElementById('r-wrong').textContent = wrong;
+
+      let emoji, message;
+      if (score === total) {
+        emoji = '🏆'; message = '完美！你是凸輪大師！';
+        AudioSystem.success();
+      } else if (score >= total * 0.8) {
+        emoji = '🌟'; message = '太厲害了！超級棒！';
+        AudioSystem.success();
+      } else if (score >= total * 0.6) {
+        emoji = '👍'; message = '不錯喔！繼續加油！';
+        AudioSystem.correct();
+      } else {
+        emoji = '💪'; message = '再努力！回去複習一下吧！';
+        AudioSystem.click();
+      }
+
+      document.getElementById('r-emoji').textContent = emoji;
+      document.getElementById('r-message').textContent = message;
+    }
+
+    function resetQuiz() {
+      AudioSystem.click();
+      document.getElementById('quiz-result').classList.remove('active');
+      document.getElementById('quiz-area').classList.remove('active');
+      document.getElementById('quiz-start').style.display = 'flex';
+    }
+
+    // ===== INIT =====
+    initParticles('particle-bg');
+    createNavbar('quiz');
+    createAudioToggle();
+    createFooter();
+  </script>
+</body>
+</html>

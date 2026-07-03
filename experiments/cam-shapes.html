@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="凸輪機構實驗室 - 實驗6：凸輪形狀大實驗，系統性比較5種凸輪形狀的運動軌跡">
+  <title>實驗6：凸輪形狀大實驗 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Comparison Simulator Styles */
+    .compare-section {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+    .compare-section h2 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--magenta);
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .compare-canvas {
+      width: 100%;
+      height: 420px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.4);
+      display: block;
+      margin-bottom: 16px;
+    }
+    .shape-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .shape-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .shape-toggle:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .shape-toggle.active {
+      border-color: var(--toggle-color, var(--cyan));
+      background: rgba(0, 245, 255, 0.08);
+      color: var(--text-primary);
+    }
+    .shape-toggle .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--toggle-color, var(--cyan));
+      flex-shrink: 0;
+    }
+    .shape-toggle input[type="checkbox"] {
+      display: none;
+    }
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .mode-tab {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .mode-tab:hover {
+      border-color: rgba(0, 245, 255, 0.3);
+    }
+    .mode-tab.active {
+      background: linear-gradient(135deg, var(--cyan), #0088ff);
+      color: #000;
+      border-color: var(--cyan);
+      box-shadow: var(--glow-cyan);
+    }
+    .single-mode { display: block; }
+    .compare-mode { display: none; }
+    .compare-mode.active { display: block; }
+    .single-mode.active { display: block; }
+    .single-mode:not(.active) { display: none; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+    .data-table th, .data-table td {
+      padding: 12px 16px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+    }
+    .data-table th {
+      background: rgba(0, 245, 255, 0.08);
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    .data-table td {
+      color: var(--text-secondary);
+    }
+    .data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Page Header -->
+  <div class="container">
+    <div class="page-header">
+      <a href="../index.html" class="back-link" onclick="AudioSystem.click()">← 返回首頁</a>
+      <h1 class="page-title">🔬 凸輪形狀大實驗</h1>
+      <p class="page-desc">
+        系統性比較 5 種凸輪形狀的運動軌跡——<br>
+        用科學方法記錄數據、分析曲線，像真正的科學家一樣！
+      </p>
+      <div class="card-meta" style="justify-content: center; margin-top: 16px;">
+        <span class="card-tag tag-grade">4-6 年級</span>
+        <span class="card-tag tag-cost">💰 $0</span>
+        <span class="card-tag tag-time">⏱ 40 分鐘</span>
+        <span class="card-tag tag-difficulty">⭐⭐</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mode Tabs -->
+  <div class="container">
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="switchMode('single')">🔍 單一形狀模式</button>
+      <button class="mode-tab" onclick="switchMode('compare')">📊 五形比較模式</button>
+    </div>
+  </div>
+
+  <!-- Single Cam Simulator -->
+  <div class="container single-mode active" id="single-panel">
+    <div class="simulator-section">
+      <canvas id="cam-sim" class="simulator-canvas" style="height: 350px;"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="ctrl-speed" min="0.1" max="2" step="0.05" value="0.5">
+          <span class="control-value" id="val-speed">0.5 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度</span>
+          <input type="range" id="ctrl-ecc" min="0.1" max="0.8" step="0.05" value="0.4">
+          <span class="control-value" id="val-ecc">40%</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">凸輪形狀</span>
+          <select id="ctrl-shape" style="background: rgba(0,0,0,0.3); color: var(--cyan); border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem;">
+            <option value="circle">圓形偏心</option>
+            <option value="ellipse">橢圓形</option>
+            <option value="egg">蛋形</option>
+            <option value="heart">心形</option>
+            <option value="triangle">三角圓角</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="btn-group" style="margin-top: 0;">
+            <button class="btn btn-secondary" onclick="camSim.reset(); AudioSystem.click();">🔄 重置軌跡</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Simulator -->
+  <div class="container compare-mode" id="compare-panel">
+    <div class="compare-section">
+      <h2>📊 五種凸輪形狀運動曲線比較</h2>
+      <canvas id="compare-canvas" class="compare-canvas"></canvas>
+      <div class="shape-toggles" id="shape-toggles">
+        <!-- Filled by JS -->
+      </div>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">比較轉速</span>
+          <input type="range" id="cmp-speed" min="0.1" max="1.5" step="0.05" value="0.4">
+          <span class="control-value" id="cmp-speed-val">0.4 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">比較偏心度</span>
+          <input type="range" id="cmp-ecc" min="0.1" max="0.8" step="0.05" value="0.4">
+          <span class="control-value" id="cmp-ecc-val">40%</span>
+        </div>
+        <div class="control-group">
+          <div class="btn-group" style="margin-top: 0;">
+            <button class="btn btn-secondary" onclick="resetComparison(); AudioSystem.click();">🔄 重置比較</button>
+          </div>
+        </div>
+      </div>
+      <!-- Live Data Table -->
+      <table class="data-table" id="data-table">
+        <thead>
+          <tr>
+            <th>凸輪形狀</th>
+            <th>最高位移</th>
+            <th>最低位移</th>
+            <th>位移差</th>
+            <th>特性</th>
+          </tr>
+        </thead>
+        <tbody id="data-body">
+          <!-- Filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 原理說明 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>💡 原理說明</h2>
+      <p>
+        不同形狀的凸輪會產生<span class="text-cyan" style="font-weight: 700;">不同的運動曲線</span>。
+        透過系統性的比較實驗，我們可以發現每種形狀的獨特特性。
+      </p>
+      <p>
+        這就是<span class="text-magenta" style="font-weight: 700;">科學方法</span>的精髓——
+        控制變因（轉速、偏心度不變），只改變一個因素（凸輪形狀），
+        然後觀察記錄結果，最後比較分析！
+      </p>
+      <h3>五種凸輪形狀特性</h3>
+      <ul>
+        <li>⭕ <strong>圓形偏心</strong>：最平滑的正弦波運動，上升和下降速度對稱</li>
+        <li>🥚 <strong>橢圓形</strong>：上升快、下降慢，或反之，取決於方向</li>
+        <li>🥚 <strong>蛋形</strong>：一端尖一端圓，上升和下降速度明顯不同</li>
+        <li>❤️ <strong>心形</strong>：有突然的加速和減速，運動曲線有尖角</li>
+        <li>🔺 <strong>三角圓角</strong>：一圈中有三次上下波動，頻率是其他的三倍</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 材料清單 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>📦 材料清單</h2>
+      <p>總花費：<span class="text-green" style="font-weight: 700; font-size: 1.2rem;">$0</span>（全部用回收材料！）</p>
+      <ul class="material-list">
+        <li class="material-item">
+          <span class="material-icon">📄</span>
+          <span class="material-name">厚紙板凸輪 5 種形狀</span>
+          <span class="material-source">回收紙板</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥢</span>
+          <span class="material-name">竹筷 ×2（軸 + 從動件）</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🖊️</span>
+          <span class="material-name">簽字筆 / 彩色筆 ×1</span>
+          <span class="material-source">文具盒</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🧾</span>
+          <span class="material-name">長條白紙（收據紙背面）</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">📌</span>
+          <span class="material-name">膠帶 / 橡皮筋</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 步驟教學 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🔧 步驟教學</h2>
+      <ol class="steps-list">
+        <li class="step-item">
+          <div class="step-content">
+            <strong>製作 5 種凸輪</strong>
+            <p>用厚紙板剪出 5 種形狀的凸輪：<span class="text-cyan">正圓偏心、橢圓、蛋形、心形、方圓角</span>。每個凸輪都在中心偏離的位置戳洞插軸。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>綁上記錄筆</strong>
+            <p>在從動件（竹筷）的頂端用橡皮筋綁上一支簽字筆，筆尖朝向白紙。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>設置紙帶</strong>
+            <p>在旁邊放一條長條白紙（收據紙背面很適合！），讓筆尖輕輕觸碰紙面。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>記錄曲線</strong>
+            <p><span class="text-magenta">慢慢拉動白紙</span>的同時，均速轉動凸輪。簽字筆會在紙上畫出運動曲線！每種形狀用不同顏色的筆。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>比較 5 條曲線</strong>
+            <p>把 5 條紙帶排在一起比較，觀察<span class="text-green">波形高低、上升斜率、對稱性</span>有什麼不同。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>記錄數據</strong>
+            <p>測量並記錄每條曲線的：<span class="text-cyan">最高點、最低點、上升速度 vs 下降速度</span>。填入學習單表格！</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 探究問題 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🤔 探究問題</h2>
+      <details class="explore-box">
+        <summary>❓ 哪種形狀的最高點和最低點差距最大？</summary>
+        <p>
+          在相同偏心度下，<strong>蛋形</strong>和<strong>心形</strong>凸輪通常有較大的位移差。
+          切換到上方的「五形比較模式」，觀察數據表格中的「位移差」欄位來驗證！
+        </p>
+      </details>
+      <details class="explore-box">
+        <summary>❓ 哪種形狀上升最快？下降呢？</summary>
+        <p>
+          <strong>心形</strong>凸輪的上升速度通常最快（因為有突起的尖角），
+          而<strong>圓形偏心</strong>的上升和下降速度最接近（最平滑）。
+          在比較模式的曲線圖中，斜率越陡表示速度越快。
+        </p>
+      </details>
+      <details class="explore-box">
+        <summary>❓ 能不能設計一種形狀讓上升和下降速度一樣？</summary>
+        <p>
+          可以！<strong>對稱的橢圓形</strong>凸輪就能做到。因為橢圓的左右對稱，
+          從動件上升和下降經過的凸輪輪廓是一樣的，所以速度相同。
+          這在工業上叫做「<span class="text-cyan">等速凸輪</span>」。
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <!-- 學習重點 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🎯 學習重點</h2>
+      <ul>
+        <li>🔬 <strong>科學方法</strong>：控制變因、改變一個因素、記錄數據、比較分析</li>
+        <li>📈 <strong>凸輪輪廓與運動曲線</strong>：形狀決定運動特性，輪廓不同曲線就不同</li>
+        <li>📊 <strong>數學曲線圖判讀</strong>：學會看波形圖，理解斜率（速度）和振幅（位移）</li>
+        <li>🏆 <strong>適合科展題目</strong>：這個實驗的方法論和數據分析非常適合做成科展作品！</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 下載學習單 -->
+  <div class="container" style="text-align: center; padding-bottom: 40px;">
+    <div class="btn-group" style="justify-content: center;">
+      <button class="btn btn-primary" onclick="window.print(); AudioSystem.click();">📝 下載學習單</button>
+      <a href="../index.html" class="btn btn-secondary" onclick="AudioSystem.click();">← 返回首頁</a>
+    </div>
+  </div>
+
+  <!-- 學習單列印區（隱藏，列印時顯示） -->
+  <div class="worksheet-area">
+    <h2 style="text-align: center; margin-bottom: 16px;">📝 實驗6：凸輪形狀大實驗 — 學習紀錄單</h2>
+    <p><strong>姓名：</strong>________________　<strong>日期：</strong>________________　<strong>班級：</strong>________________</p>
+
+    <h3>一、實驗數據紀錄表</h3>
+    <table style="width: 100%; border-collapse: collapse; margin: 12px 0;">
+      <tr>
+        <th style="border: 1px solid #999; padding: 8px;">凸輪形狀</th>
+        <th style="border: 1px solid #999; padding: 8px;">最高點 (mm)</th>
+        <th style="border: 1px solid #999; padding: 8px;">最低點 (mm)</th>
+        <th style="border: 1px solid #999; padding: 8px;">位移差 (mm)</th>
+        <th style="border: 1px solid #999; padding: 8px;">曲線特徵</th>
+      </tr>
+      <tr><td style="border: 1px solid #999; padding: 8px;">圓形偏心</td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td></tr>
+      <tr><td style="border: 1px solid #999; padding: 8px;">橢圓形</td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td></tr>
+      <tr><td style="border: 1px solid #999; padding: 8px;">蛋形</td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td></tr>
+      <tr><td style="border: 1px solid #999; padding: 8px;">心形</td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td></tr>
+      <tr><td style="border: 1px solid #999; padding: 8px;">三角圓角</td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td><td style="border: 1px solid #999; padding: 8px;"></td></tr>
+    </table>
+
+    <h3>二、曲線描繪</h3>
+    <p>在下方畫出你觀察到的 5 條運動曲線（用不同顏色或線型）：</p>
+    <div class="lines" style="min-height: 120px;"></div>
+
+    <h3>三、分析問題</h3>
+    <p>哪種凸輪的位移差最大？為什麼？</p>
+    <div class="lines"></div>
+    <div class="lines"></div>
+    <p>哪種凸輪的上升速度和下降速度最接近？</p>
+    <div class="lines"></div>
+    <div class="lines"></div>
+
+    <h3>四、我的結論</h3>
+    <div class="lines"></div>
+    <div class="lines"></div>
+    <div class="lines"></div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/cam-simulator.js"></script>
+  <script>
+    // Init particles
+    initParticles('particle-bg');
+
+    // ==========================================
+    // Single Cam Simulator
+    // ==========================================
+    const camSim = new CamSimulator('cam-sim', {
+      speed: 0.5,
+      eccentricity: 0.4,
+      camShape: 'circle',
+      showTrace: true,
+      showFollower: true
+    });
+    camSim.start();
+
+    // Single mode controls
+    document.getElementById('ctrl-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      camSim.setSpeed(v);
+      document.getElementById('val-speed').textContent = v.toFixed(1) + ' rps';
+    });
+    document.getElementById('ctrl-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      camSim.setEccentricity(v);
+      document.getElementById('val-ecc').textContent = Math.round(v * 100) + '%';
+    });
+    document.getElementById('ctrl-shape').addEventListener('change', e => {
+      camSim.setShape(e.target.value);
+      AudioSystem.click();
+    });
+
+    // ==========================================
+    // Comparison Simulator (custom canvas drawing)
+    // ==========================================
+    const SHAPES = [
+      { key: 'circle',   name: '圓形偏心', color: '#00f5ff', trait: '正弦波、最平滑' },
+      { key: 'ellipse',  name: '橢圓形',   color: '#ff00ff', trait: '上下對稱、速度均勻' },
+      { key: 'egg',      name: '蛋形',     color: '#00ff88', trait: '上升慢下降快' },
+      { key: 'heart',    name: '心形',     color: '#ffdd00', trait: '有急停和加速' },
+      { key: 'triangle', name: '三角圓角', color: '#ff8800', trait: '一圈三次波動' }
+    ];
+
+    let shapeEnabled = { circle: true, ellipse: true, egg: true, heart: true, triangle: true };
+    let compareAngle = 0;
+    let compareSpeed = 0.4;
+    let compareEcc = 0.4;
+    let compareTraces = {};
+    const MAX_TRACE = 300;
+    let compareRunning = false;
+
+    // Build toggle buttons
+    const toggleContainer = document.getElementById('shape-toggles');
+    SHAPES.forEach(s => {
+      const label = document.createElement('label');
+      label.className = 'shape-toggle active';
+      label.style.setProperty('--toggle-color', s.color);
+      label.innerHTML = `
+        <input type="checkbox" checked data-shape="${s.key}">
+        <span class="dot"></span>
+        ${s.name}
+      `;
+      label.querySelector('input').addEventListener('change', e => {
+        shapeEnabled[s.key] = e.target.checked;
+        label.classList.toggle('active', e.target.checked);
+        AudioSystem.click();
+      });
+      toggleContainer.appendChild(label);
+    });
+
+    // Init traces
+    function initTraces() {
+      SHAPES.forEach(s => { compareTraces[s.key] = []; });
+    }
+    initTraces();
+
+    // Cam radius function (reuse same math as CamSimulator)
+    function getCamRadiusFor(angle, baseR, shape, ecc) {
+      switch (shape) {
+        case 'circle':
+          return baseR + baseR * ecc * Math.cos(angle);
+        case 'ellipse': {
+          const a = baseR * (1 + ecc);
+          const b = baseR * (1 - ecc * 0.5);
+          return (a * b) / Math.sqrt((b * Math.cos(angle)) ** 2 + (a * Math.sin(angle)) ** 2);
+        }
+        case 'heart': {
+          const heartR = baseR * (1 + ecc * 0.8 * (1 - Math.abs(Math.sin(angle))));
+          return heartR * (1 + ecc * 0.3 * Math.cos(angle));
+        }
+        case 'triangle':
+          return baseR * (1 + ecc * 0.6 * Math.cos(3 * angle));
+        case 'egg':
+          return baseR * (1 + ecc * 0.7 * Math.cos(angle));
+        default:
+          return baseR * (1 + ecc * Math.cos(angle));
+      }
+    }
+
+    // Get normalized follower displacement for a shape at given angle
+    function getDisplacement(shape, angle, ecc) {
+      const baseR = 50;
+      const r = getCamRadiusFor(-Math.PI / 2 - angle, baseR, shape, ecc);
+      const maxR = getCamRadiusFor(-Math.PI / 2, baseR, shape, ecc);
+      // Normalize to 0-1
+      const minExpected = baseR * (1 - ecc);
+      const maxExpected = baseR * (1 + ecc);
+      return (r - minExpected) / (maxExpected - minExpected || 1);
+    }
+
+    // Comparison canvas drawing
+    const cmpCanvas = document.getElementById('compare-canvas');
+    const cmpCtx = cmpCanvas ? cmpCanvas.getContext('2d') : null;
+
+    function resizeCompare() {
+      if (!cmpCanvas) return;
+      const rect = cmpCanvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cmpCanvas.width = rect.width * dpr;
+      cmpCanvas.height = rect.height * dpr;
+      cmpCtx.scale(dpr, dpr);
+    }
+
+    if (cmpCanvas) {
+      resizeCompare();
+      window.addEventListener('resize', resizeCompare);
+    }
+
+    function drawComparison() {
+      if (!cmpCtx) return;
+      const rect = cmpCanvas.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      cmpCtx.clearRect(0, 0, W, H);
+
+      // Background grid
+      cmpCtx.strokeStyle = 'rgba(255,255,255,0.03)';
+      cmpCtx.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) {
+        cmpCtx.beginPath(); cmpCtx.moveTo(x, 0); cmpCtx.lineTo(x, H); cmpCtx.stroke();
+      }
+      for (let y = 0; y < H; y += 40) {
+        cmpCtx.beginPath(); cmpCtx.moveTo(0, y); cmpCtx.lineTo(W, y); cmpCtx.stroke();
+      }
+
+      // Plot area
+      const pad = { top: 50, bottom: 50, left: 60, right: 30 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      // Axes
+      cmpCtx.strokeStyle = 'rgba(255,255,255,0.15)';
+      cmpCtx.lineWidth = 1;
+      cmpCtx.beginPath();
+      cmpCtx.moveTo(pad.left, pad.top);
+      cmpCtx.lineTo(pad.left, pad.top + plotH);
+      cmpCtx.lineTo(pad.left + plotW, pad.top + plotH);
+      cmpCtx.stroke();
+
+      // Y axis labels
+      cmpCtx.fillStyle = '#8888bb';
+      cmpCtx.font = '11px Orbitron, sans-serif';
+      cmpCtx.textAlign = 'right';
+      cmpCtx.fillText('高', pad.left - 10, pad.top + 14);
+      cmpCtx.fillText('低', pad.left - 10, pad.top + plotH);
+      cmpCtx.fillText('位移', pad.left - 10, pad.top - 10);
+
+      // X axis label
+      cmpCtx.textAlign = 'center';
+      cmpCtx.fillText('時間 →', pad.left + plotW / 2, pad.top + plotH + 35);
+
+      // Title
+      cmpCtx.font = 'bold 13px Orbitron, sans-serif';
+      cmpCtx.fillStyle = '#ff00ff';
+      cmpCtx.textAlign = 'center';
+      cmpCtx.fillText('位移-時間曲線比較', W / 2, 28);
+
+      // Horizontal guide lines
+      cmpCtx.setLineDash([4, 8]);
+      cmpCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH / 4) * i;
+        cmpCtx.beginPath(); cmpCtx.moveTo(pad.left, y); cmpCtx.lineTo(pad.left + plotW, y); cmpCtx.stroke();
+      }
+      cmpCtx.setLineDash([]);
+
+      // Draw traces
+      SHAPES.forEach(s => {
+        if (!shapeEnabled[s.key]) return;
+        const data = compareTraces[s.key];
+        if (data.length < 2) return;
+
+        cmpCtx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = pad.left + (i / MAX_TRACE) * plotW;
+          const y = pad.top + plotH - data[i] * plotH;
+          if (i === 0) cmpCtx.moveTo(x, y);
+          else cmpCtx.lineTo(x, y);
+        }
+        cmpCtx.strokeStyle = s.color;
+        cmpCtx.lineWidth = 2.5;
+        cmpCtx.shadowColor = s.color;
+        cmpCtx.shadowBlur = 8;
+        cmpCtx.stroke();
+        cmpCtx.shadowBlur = 0;
+
+        // Current value indicator
+        if (data.length > 0) {
+          const lastX = pad.left + ((data.length - 1) / MAX_TRACE) * plotW;
+          const lastY = pad.top + plotH - data[data.length - 1] * plotH;
+          cmpCtx.beginPath();
+          cmpCtx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+          cmpCtx.fillStyle = s.color;
+          cmpCtx.fill();
+        }
+      });
+
+      // Legend
+      let legendX = pad.left + 8;
+      let legendY = pad.top + 16;
+      cmpCtx.font = '11px "Noto Sans TC", sans-serif';
+      cmpCtx.textAlign = 'left';
+      SHAPES.forEach(s => {
+        if (!shapeEnabled[s.key]) return;
+        cmpCtx.fillStyle = s.color;
+        cmpCtx.fillRect(legendX, legendY - 8, 16, 3);
+        cmpCtx.fillText(s.name, legendX + 22, legendY - 2);
+        legendX += 90;
+        if (legendX > pad.left + plotW - 80) {
+          legendX = pad.left + 8;
+          legendY += 18;
+        }
+      });
+    }
+
+    function updateComparison(dt) {
+      compareAngle += compareSpeed * Math.PI * 2 * dt;
+
+      SHAPES.forEach(s => {
+        if (!shapeEnabled[s.key]) return;
+        const disp = getDisplacement(s.key, compareAngle, compareEcc);
+        const clamped = Math.max(0, Math.min(1, disp));
+        compareTraces[s.key].push(clamped);
+        if (compareTraces[s.key].length > MAX_TRACE) compareTraces[s.key].shift();
+      });
+    }
+
+    function updateDataTable() {
+      const tbody = document.getElementById('data-body');
+      if (!tbody) return;
+      let html = '';
+      SHAPES.forEach(s => {
+        const data = compareTraces[s.key];
+        let maxV = 0, minV = 1;
+        if (data.length > 20) {
+          data.forEach(v => { if (v > maxV) maxV = v; if (v < minV) minV = v; });
+        }
+        const diff = data.length > 20 ? Math.round((maxV - minV) * 100) : '—';
+        const maxPct = data.length > 20 ? Math.round(maxV * 100) + '%' : '—';
+        const minPct = data.length > 20 ? Math.round(minV * 100) + '%' : '—';
+        const diffStr = data.length > 20 ? diff + '%' : '—';
+        html += `<tr style="color: ${s.color};">
+          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s.color};margin-right:6px;vertical-align:middle;"></span>${s.name}</td>
+          <td>${maxPct}</td>
+          <td>${minPct}</td>
+          <td>${diffStr}</td>
+          <td style="font-size:0.8rem;">${s.trait}</td>
+        </tr>`;
+      });
+      tbody.innerHTML = html;
+    }
+
+    // Comparison animation loop
+    let cmpLastTime = 0;
+    function compareLoop(now) {
+      if (!compareRunning) return;
+      if (!cmpLastTime) cmpLastTime = now;
+      const dt = (now - cmpLastTime) / 1000;
+      cmpLastTime = now;
+      updateComparison(dt);
+      drawComparison();
+      // Update table every ~30 frames
+      if (Math.round(now / 500) !== Math.round((now - 16) / 500)) {
+        updateDataTable();
+      }
+      requestAnimationFrame(compareLoop);
+    }
+
+    function startComparison() {
+      if (compareRunning) return;
+      compareRunning = true;
+      cmpLastTime = 0;
+      requestAnimationFrame(compareLoop);
+    }
+
+    function stopComparison() {
+      compareRunning = false;
+    }
+
+    function resetComparison() {
+      compareAngle = 0;
+      initTraces();
+      updateDataTable();
+      if (cmpCtx) drawComparison();
+    }
+
+    // Compare controls
+    document.getElementById('cmp-speed').addEventListener('input', e => {
+      compareSpeed = parseFloat(e.target.value);
+      document.getElementById('cmp-speed-val').textContent = compareSpeed.toFixed(2) + ' rps';
+    });
+    document.getElementById('cmp-ecc').addEventListener('input', e => {
+      compareEcc = parseFloat(e.target.value);
+      document.getElementById('cmp-ecc-val').textContent = Math.round(compareEcc * 100) + '%';
+      resetComparison();
+    });
+
+    // ==========================================
+    // Mode switching
+    // ==========================================
+    function switchMode(mode) {
+      const tabs = document.querySelectorAll('.mode-tab');
+      const singlePanel = document.getElementById('single-panel');
+      const comparePanel = document.getElementById('compare-panel');
+
+      tabs.forEach(t => t.classList.remove('active'));
+
+      if (mode === 'compare') {
+        tabs[1].classList.add('active');
+        singlePanel.classList.remove('active');
+        comparePanel.classList.add('active');
+        resizeCompare();
+        startComparison();
+      } else {
+        tabs[0].classList.add('active');
+        singlePanel.classList.add('active');
+        comparePanel.classList.remove('active');
+        stopComparison();
+      }
+      AudioSystem.click();
+    }
+
+    // Navbar, audio, footer
+    createNavbar('exp6');
+    createAudioToggle();
+    createFooter();
+
+    // Initial data table
+    updateDataTable();
+  </script>
+</body>
+</html>

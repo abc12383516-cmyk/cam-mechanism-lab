@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="瓶蓋凸輪打地鼠 - 用寶特瓶蓋做凸輪，轉動把手讓地鼠輪流彈出！">
+  <title>瓶蓋凸輪打地鼠 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Page Header -->
+  <div class="container">
+    <div class="page-header">
+      <a href="../index.html" class="back-link">← 回到首頁</a>
+      <h1 class="page-title">🐹 瓶蓋凸輪打地鼠</h1>
+      <p class="page-desc">用寶特瓶蓋做凸輪，轉動把手讓地鼠輪流彈出！最經典的凸輪應用。</p>
+    </div>
+
+    <!-- Cam Simulator -->
+    <div class="simulator-section">
+      <canvas id="exp-cam" class="simulator-canvas"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="ctrl-speed" min="0.1" max="3" step="0.1" value="0.8">
+          <span class="control-value" id="val-speed">0.8 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度</span>
+          <input type="range" id="ctrl-ecc" min="0.05" max="0.8" step="0.05" value="0.35">
+          <span class="control-value" id="val-ecc">35%</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">凸輪數量</span>
+          <input type="range" id="ctrl-num" min="1" max="6" step="1" value="3">
+          <span class="control-value" id="val-num">3 個</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">相位差</span>
+          <input type="range" id="ctrl-phase" min="0" max="180" step="10" value="120">
+          <span class="control-value" id="val-phase">120°</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 原理說明 -->
+    <div class="content-section">
+      <h2>🔬 原理說明</h2>
+      <p>
+        寶特瓶蓋<span class="text-magenta" style="font-weight:700;">偏心</span>穿入筷子 → 旋轉時產生<span class="text-cyan" style="font-weight:700;">高低差</span> → 推動地鼠<span class="text-green" style="font-weight:700;">上下運動</span>。
+      </p>
+      <h3>關鍵概念：偏心距</h3>
+      <p>
+        如果筷子穿在瓶蓋的正中心，瓶蓋轉動時每個方向的半徑都一樣，不會有高低差。
+        但如果筷子<strong>偏離中心</strong>，轉動時就會產生一高一低的效果——這就是「偏心距」，也是凸輪機構的核心原理！
+      </p>
+      <h3>為什麼地鼠會「輪流」彈出？</h3>
+      <p>
+        因為每個瓶蓋在主軸上的<strong>角度不同</strong>（相位差），所以它們推高筷子的時間點不同，看起來地鼠就像輪流彈出一樣！
+      </p>
+    </div>
+
+    <!-- 材料清單 -->
+    <div class="content-section">
+      <h2>📦 材料清單</h2>
+      <ul class="material-list">
+        <li class="material-item">
+          <span class="material-icon">📦</span>
+          <span class="material-name">鞋盒 ×1</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🧢</span>
+          <span class="material-name">寶特瓶蓋 ×3-4 個</span>
+          <span class="material-source">飲料瓶</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥢</span>
+          <span class="material-name">免洗筷 ×5-6 雙</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🔗</span>
+          <span class="material-name">橡皮筋 ×幾條</span>
+          <span class="material-source">文具盒</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🎨</span>
+          <span class="material-name">紙 + 彩色筆</span>
+          <span class="material-source">畫地鼠用</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">📎</span>
+          <span class="material-name">膠帶</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 步驟教學 -->
+    <div class="content-section">
+      <h2>📝 步驟教學</h2>
+      <ol class="steps-list">
+        <li class="step-item">
+          <div class="step-content">
+            <strong>鞋盒戳洞</strong><br>
+            在鞋盒頂部戳 3-4 個圓洞，直徑比筷子粗一點，讓筷子能自由上下滑動。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>瓶蓋穿軸</strong><br>
+            每個瓶蓋側邊戳兩個洞，<span class="text-magenta">偏離中心</span>穿入一根長筷子當主軸。這是最關鍵的步驟——偏心距越大，地鼠彈越高！
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>串瓶蓋、錯角度</strong><br>
+            3-4 個瓶蓋依序串在主軸上，<span class="text-cyan">每個轉不同角度</span>再用膠帶固定。建議每個差 90°或 120°。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>主軸穿過鞋盒</strong><br>
+            主軸穿過鞋盒兩側，讓瓶蓋在鞋盒裡面可以自由旋轉。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>裝從動桿</strong><br>
+            短筷子從上方洞口插入，底端頂在瓶蓋上。筷子要能自由上下滑動。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>貼地鼠 + 加回復力</strong><br>
+            筷子頂端貼上畫好的地鼠，用<span class="text-green">橡皮筋</span>綁在鞋盒上讓地鼠能彈回（提供回復力）。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>轉動主軸把手 → 地鼠輪流彈出！🎉</strong><br>
+            恭喜完成！試試看不同轉速，觀察地鼠彈出的順序和節奏。
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <!-- 探究問題 -->
+    <div class="content-section">
+      <h2>🤔 探究問題</h2>
+
+      <details class="explore-box">
+        <summary>❓ 如果筷子穿瓶蓋正中心會怎樣？</summary>
+        <p>
+          <span class="text-green" style="font-weight:700;">不會上下動！</span>因為沒有偏心距，旋轉時每個方向的半徑都一樣，從動桿不會被推高。
+          試試看把模擬器的偏心度調到最低，看看從動桿還會動嗎？
+        </p>
+      </details>
+
+      <details class="explore-box">
+        <summary>❓ 如果所有瓶蓋角度都一樣？</summary>
+        <p>
+          <span class="text-green" style="font-weight:700;">地鼠會同時彈出</span>而不是輪流！因為所有凸輪在同一時間推到最高點。
+          試試看把模擬器的相位差調到 0°，觀察所有從動桿的動作。
+        </p>
+      </details>
+
+      <details class="explore-box">
+        <summary>❓ 橡皮筋的功能是什麼？</summary>
+        <p>
+          橡皮筋提供<span class="text-magenta" style="font-weight:700;">回復力</span>，讓地鼠在凸輪轉過高點後能自動回到低位。沒有橡皮筋，地鼠可能會卡在最高處不下來！
+        </p>
+      </details>
+    </div>
+
+    <!-- 學習重點 -->
+    <div class="content-section">
+      <h2>🎯 學習重點</h2>
+      <ul>
+        <li><span class="text-cyan" style="font-weight:700;">偏心 = 凸輪的關鍵</span>：穿軸位置偏離中心，旋轉時才會產生高低差</li>
+        <li><span class="text-magenta" style="font-weight:700;">瓶蓋角度不同 → 彈出順序不同</span>：這就是「相位差」的概念</li>
+        <li><span class="text-green" style="font-weight:700;">橡皮筋提供回復力</span>：讓從動桿能跟著凸輪的輪廓上下運動</li>
+      </ul>
+    </div>
+
+    <!-- 下載學習單 -->
+    <div class="btn-group" style="justify-content: center; padding-bottom: 40px;">
+      <button class="btn btn-primary" onclick="window.print(); AudioSystem.click();">📄 下載學習單</button>
+      <a href="../index.html" class="btn btn-secondary">← 回到首頁</a>
+    </div>
+
+    <!-- 學習單 (列印用) -->
+    <div class="worksheet-area">
+      <h2 style="text-align:center; margin-bottom:16px;">📝 瓶蓋凸輪打地鼠 — 觀察記錄學習單</h2>
+      <p><strong>姓名：</strong>________________　<strong>日期：</strong>________________</p>
+
+      <h3>一、預測</h3>
+      <p>你覺得轉動把手時，地鼠會怎麼動？畫出來或寫下來：</p>
+      <div class="lines"></div><div class="lines"></div><div class="lines"></div>
+
+      <h3>二、觀察記錄</h3>
+      <p>1. 偏心穿軸時，地鼠彈出的高度大約幾公分？________ 公分</p>
+      <p>2. 穿在正中心時，地鼠彈出的高度？________ 公分</p>
+      <p>3. 所有瓶蓋角度一樣時，地鼠是（同時 / 輪流）彈出？</p>
+      <div class="lines"></div>
+
+      <h3>三、結論</h3>
+      <p>凸輪要能推動東西，最重要的條件是什麼？</p>
+      <div class="lines"></div><div class="lines"></div>
+
+      <h3>四、延伸思考</h3>
+      <p>生活中還有哪些東西用到凸輪原理？寫出至少 2 個：</p>
+      <div class="lines"></div><div class="lines"></div>
+    </div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/cam-simulator.js"></script>
+  <script>
+    // Init
+    initParticles('particle-bg');
+    createNavbar('exp1');
+    createAudioToggle();
+    createFooter();
+
+    // Cam Simulator
+    const sim = new CamSimulator('exp-cam', {
+      speed: 0.8,
+      eccentricity: 0.35,
+      camShape: 'ellipse',
+      numCams: 3,
+      phaseOffset: 120
+    });
+    sim.start();
+
+    // Controls
+    document.getElementById('ctrl-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      sim.setSpeed(v);
+      document.getElementById('val-speed').textContent = v.toFixed(1) + ' rps';
+    });
+    document.getElementById('ctrl-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      sim.setEccentricity(v);
+      document.getElementById('val-ecc').textContent = Math.round(v * 100) + '%';
+    });
+    document.getElementById('ctrl-num').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      sim.setNumCams(v);
+      document.getElementById('val-num').textContent = v + ' 個';
+    });
+    document.getElementById('ctrl-phase').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      sim.setPhaseOffset(v);
+      document.getElementById('val-phase').textContent = v + '°';
+    });
+  </script>
+</body>
+</html>

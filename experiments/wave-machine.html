@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="紙捲軸海浪機 - 衛生紙捲筒壓扁當凸輪，錯開角度安裝，轉動就能看到美麗的波浪！">
+  <title>紙捲軸海浪機 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Page Header -->
+  <div class="container">
+    <div class="page-header">
+      <a href="../index.html" class="back-link">← 回到首頁</a>
+      <h1 class="page-title">🌊 紙捲軸海浪機</h1>
+      <p class="page-desc">衛生紙捲筒壓扁當凸輪，錯開角度安裝，轉動就能看到美麗的波浪！</p>
+    </div>
+
+    <!-- Cam Simulator -->
+    <div class="simulator-section">
+      <canvas id="exp-cam" class="simulator-canvas" style="height: 400px;"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="ctrl-speed" min="0.1" max="3" step="0.1" value="0.5">
+          <span class="control-value" id="val-speed">0.5 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度</span>
+          <input type="range" id="ctrl-ecc" min="0.05" max="0.8" step="0.05" value="0.4">
+          <span class="control-value" id="val-ecc">40%</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">凸輪數量</span>
+          <input type="range" id="ctrl-num" min="2" max="6" step="1" value="6">
+          <span class="control-value" id="val-num">6 個</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">相位差（角度差）</span>
+          <input type="range" id="ctrl-phase" min="0" max="180" step="5" value="30">
+          <span class="control-value" id="val-phase">30°</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 原理說明 -->
+    <div class="content-section">
+      <h2>🔬 原理說明</h2>
+      <p>
+        衛生紙捲筒壓扁 → 自動變成<span class="text-cyan" style="font-weight:700;">橢圓形凸輪</span>！多個捲筒錯開角度安裝 → 轉動時產生<span class="text-magenta" style="font-weight:700;">連續的上下起伏</span> → 看起來就像<span class="text-green" style="font-weight:700;">波浪</span>！
+      </p>
+      <h3>相位差 → 波浪的秘密</h3>
+      <p>
+        「相位差」就是每個凸輪之間的角度差距。把 6 個凸輪各差 30° 安裝在主軸上，轉動時它們會<strong>依序</strong>到達最高點，產生一波接一波的效果。這和真正的波浪原理一模一樣！
+      </p>
+      <h3>角度差 → 波長</h3>
+      <p>
+        角度差越大，波的「起伏」越分散（波長越長）；角度差越小，波的「起伏」越密集（波長越短）。試試用模擬器調整相位差，觀察波浪的變化！
+      </p>
+    </div>
+
+    <!-- 材料清單 -->
+    <div class="content-section">
+      <h2>📦 材料清單</h2>
+      <ul class="material-list">
+        <li class="material-item">
+          <span class="material-icon">📦</span>
+          <span class="material-name">長方形紙箱 ×1</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🧻</span>
+          <span class="material-name">衛生紙捲筒 ×6 個（壓扁）</span>
+          <span class="material-source">用完的</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥢</span>
+          <span class="material-name">長竹筷或烤肉竹籤 ×1</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥤</span>
+          <span class="material-name">吸管 ×6 根</span>
+          <span class="material-source">飲料店</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🔵</span>
+          <span class="material-name">藍色紙或塑膠袋</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">📎</span>
+          <span class="material-name">膠帶</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 步驟教學 -->
+    <div class="content-section">
+      <h2>📝 步驟教學</h2>
+      <ol class="steps-list">
+        <li class="step-item">
+          <div class="step-content">
+            <strong>壓扁捲筒 → 變橢圓</strong><br>
+            把衛生紙捲筒壓扁，自動變成<span class="text-cyan">橢圓形凸輪</span>！這是最簡單的橢圓凸輪製作方法。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>穿洞串軸</strong><br>
+            在橢圓的<span class="text-magenta">窄邊</span>穿洞，串在長竹籤上。窄邊穿洞才能產生最大的高低差。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>錯開角度固定</strong><br>
+            每個捲筒轉 <span class="text-green">30°</span> 再用膠帶固定。6 個捲筒 × 30° = 180°，剛好半圈。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>主軸穿過紙箱</strong><br>
+            竹籤穿過紙箱兩側，讓所有捲筒在紙箱內自由旋轉。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>裝吸管從動桿</strong><br>
+            紙箱頂部戳 6 個洞，吸管從上方洞口插入，底端頂在捲筒上。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>連接藍色紙條</strong><br>
+            吸管頂端用膠帶連接<span class="text-cyan">藍色紙條</span>，模擬海浪的外觀。
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>轉動把手 → 海浪出現！🌊</strong><br>
+            慢慢轉動竹籤把手，觀察美麗的波浪運動！試試不同轉速看看效果。
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <!-- 探究問題 -->
+    <div class="content-section">
+      <h2>🤔 探究問題</h2>
+
+      <details class="explore-box">
+        <summary>❓ 如果所有捲筒角度一樣？</summary>
+        <p>
+          所有吸管會<span class="text-green" style="font-weight:700;">同時上下</span>而不是形成波浪！因為沒有相位差，所有從動桿在同一時刻到達同一高度。
+          試試用模擬器把相位差調到 0° 看看效果。
+        </p>
+      </details>
+
+      <details class="explore-box">
+        <summary>❓ 改變角度差會怎樣？</summary>
+        <p>
+          <span class="text-cyan" style="font-weight:700;">角度差大 → 波長長</span>（起伏較分散）；<span class="text-magenta" style="font-weight:700;">角度差小 → 波長短</span>（起伏較密集）。
+          用模擬器試試把相位差從 10° 調到 90°，觀察波形的變化！
+        </p>
+      </details>
+
+      <details class="explore-box">
+        <summary>❓ 為什麼壓扁的捲筒就是橢圓凸輪？</summary>
+        <p>
+          圓筒壓扁後，原本圓形的截面變成橢圓形。橢圓有<span class="text-green" style="font-weight:700;">長軸和短軸</span>，旋轉時從軸心到邊緣的距離會不斷變化，這就是凸輪產生位移的原理！
+        </p>
+      </details>
+    </div>
+
+    <!-- 學習重點 -->
+    <div class="content-section">
+      <h2>🎯 學習重點</h2>
+      <ul>
+        <li><span class="text-cyan" style="font-weight:700;">相位差概念</span>：每個凸輪之間的角度差，決定了波浪的形態</li>
+        <li><span class="text-magenta" style="font-weight:700;">波浪形成原理</span>：連續的上下運動 + 相位差 = 行進波</li>
+        <li><span class="text-green" style="font-weight:700;">衛生紙捲筒壓扁 = 最簡單的橢圓凸輪</span>：日常回收物就能做出精確的機械零件</li>
+      </ul>
+    </div>
+
+    <!-- 下載學習單 -->
+    <div class="btn-group" style="justify-content: center; padding-bottom: 40px;">
+      <button class="btn btn-primary" onclick="window.print(); AudioSystem.click();">📄 下載學習單</button>
+      <a href="../index.html" class="btn btn-secondary">← 回到首頁</a>
+    </div>
+
+    <!-- 學習單 (列印用) -->
+    <div class="worksheet-area">
+      <h2 style="text-align:center; margin-bottom:16px;">📝 紙捲軸海浪機 — 觀察記錄學習單</h2>
+      <p><strong>姓名：</strong>________________　<strong>日期：</strong>________________</p>
+
+      <h3>一、預測</h3>
+      <p>你覺得 6 個壓扁的捲筒錯開角度安裝，轉動時會產生什麼效果？</p>
+      <div class="lines"></div><div class="lines"></div><div class="lines"></div>
+
+      <h3>二、觀察記錄</h3>
+      <p>1. 所有捲筒角度一樣時，吸管的動作是：________________</p>
+      <p>2. 每個差 30° 時，吸管的動作是：________________</p>
+      <p>3. 改成每個差 60° 時，波浪看起來（更密集 / 更分散）？</p>
+      <div class="lines"></div>
+
+      <h3>三、畫出波形</h3>
+      <p>畫出相位差 30° 和 60° 時，吸管高度隨時間的變化：</p>
+      <div class="lines"></div><div class="lines"></div><div class="lines"></div><div class="lines"></div>
+
+      <h3>四、結論</h3>
+      <p>相位差如何影響波浪的外觀？用自己的話寫下來：</p>
+      <div class="lines"></div><div class="lines"></div>
+    </div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/cam-simulator.js"></script>
+  <script>
+    // Init
+    initParticles('particle-bg');
+    createNavbar('exp2');
+    createAudioToggle();
+    createFooter();
+
+    // Cam Simulator
+    const sim = new CamSimulator('exp-cam', {
+      speed: 0.5,
+      eccentricity: 0.4,
+      camShape: 'ellipse',
+      numCams: 6,
+      phaseOffset: 30
+    });
+    sim.start();
+
+    // Controls
+    document.getElementById('ctrl-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      sim.setSpeed(v);
+      document.getElementById('val-speed').textContent = v.toFixed(1) + ' rps';
+    });
+    document.getElementById('ctrl-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      sim.setEccentricity(v);
+      document.getElementById('val-ecc').textContent = Math.round(v * 100) + '%';
+    });
+    document.getElementById('ctrl-num').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      sim.setNumCams(v);
+      document.getElementById('val-num').textContent = v + ' 個';
+    });
+    document.getElementById('ctrl-phase').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      sim.setPhaseOffset(v);
+      document.getElementById('val-phase').textContent = v + '°';
+    });
+  </script>
+</body>
+</html>

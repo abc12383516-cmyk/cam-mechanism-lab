@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="凸輪機構實驗室 - 實驗5：回收物馬戲團，全組合作用多種凸輪驅動馬戲團表演場景">
+  <title>實驗5：回收物馬戲團 | 凸輪機構實驗室</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .team-roles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .role-card {
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      text-align: center;
+      transition: var(--transition);
+    }
+    .role-card:hover {
+      border-color: rgba(0, 245, 255, 0.3);
+      transform: translateY(-4px);
+    }
+    .role-icon { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .role-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+    .role-desc {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-bg"></canvas>
+
+  <!-- Page Header -->
+  <div class="container">
+    <div class="page-header">
+      <a href="../index.html" class="back-link" onclick="AudioSystem.click()">← 返回首頁</a>
+      <h1 class="page-title">🎪 回收物馬戲團</h1>
+      <p class="page-desc">
+        全組合作！用回收材料打造一個壯觀的機械馬戲團——<br>
+        轉動一個把手，翹翹板、盪鞦韆、旋轉木馬全部動起來！
+      </p>
+      <div class="card-meta" style="justify-content: center; margin-top: 16px;">
+        <span class="card-tag tag-grade">4-6 年級</span>
+        <span class="card-tag tag-cost">💰 $0</span>
+        <span class="card-tag tag-time">⏱ 50 分鐘</span>
+        <span class="card-tag tag-difficulty">⭐⭐⭐</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulator -->
+  <div class="container">
+    <div class="simulator-section">
+      <canvas id="cam-sim" class="simulator-canvas" style="height: 380px;"></canvas>
+      <div class="simulator-controls">
+        <div class="control-group">
+          <span class="control-label">轉速</span>
+          <input type="range" id="ctrl-speed" min="0.1" max="1.5" step="0.05" value="0.4">
+          <span class="control-value" id="val-speed">0.4 rps</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">偏心度</span>
+          <input type="range" id="ctrl-ecc" min="0.1" max="0.7" step="0.05" value="0.35">
+          <span class="control-value" id="val-ecc">35%</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">凸輪數量</span>
+          <input type="range" id="ctrl-num" min="2" max="6" step="1" value="5">
+          <span class="control-value" id="val-num">5 個</span>
+        </div>
+        <div class="control-group">
+          <span class="control-label">相位差（°）</span>
+          <input type="range" id="ctrl-phase" min="0" max="180" step="1" value="72">
+          <span class="control-value" id="val-phase">72°</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 原理說明 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>💡 原理說明</h2>
+      <p>
+        馬戲團裡有翹翹板、盪鞦韆、旋轉木馬……每個表演都是不同的動作，
+        但它們全部都是由<span class="text-cyan" style="font-weight: 700;">同一根主軸</span>驅動的！
+      </p>
+      <p>
+        秘密在於：主軸上串了<span class="text-magenta" style="font-weight: 700;">多個不同形狀和角度的凸輪</span>，
+        每個凸輪透過連桿帶動不同的表演動作。這就是工廠裡自動化機械的基本原理——
+        <span class="text-green" style="font-weight: 700;">一個動力源，多種運動</span>。
+      </p>
+      <h3>🔗 生活連結</h3>
+      <ul>
+        <li>🏭 <strong>工廠自動化</strong>：生產線上一個馬達透過凸輪軸驅動多個工作站</li>
+        <li>🚗 <strong>汽車引擎</strong>：凸輪軸控制多個氣門在精確時間開關</li>
+        <li>🎵 <strong>音樂盒</strong>：圓筒上的突起（凸輪）依序彈奏音梳的不同簧片</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 材料清單 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>📦 材料清單</h2>
+      <p>總花費：<span class="text-green" style="font-weight: 700; font-size: 1.2rem;">$0</span>（全部用回收材料和家中文具！）</p>
+      <ul class="material-list">
+        <li class="material-item">
+          <span class="material-icon">📦</span>
+          <span class="material-name">大紙箱 ×1（舞台）</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🧢</span>
+          <span class="material-name">各種瓶蓋 + 紙板</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥢</span>
+          <span class="material-name">竹筷 / 竹籤（主軸）</span>
+          <span class="material-source">家裡</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🥤</span>
+          <span class="material-name">吸管（連桿導管）</span>
+          <span class="material-source">回收</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">📎</span>
+          <span class="material-name">迴紋針 / 橡皮筋</span>
+          <span class="material-source">文具盒</span>
+          <span class="material-cost">$0</span>
+        </li>
+        <li class="material-item">
+          <span class="material-icon">🎨</span>
+          <span class="material-name">色紙 / 彩色筆</span>
+          <span class="material-source">學校</span>
+          <span class="material-cost">$0</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 團隊分工 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>👥 團隊分工</h2>
+      <p>這是一個<span class="text-magenta" style="font-weight: 700;">團隊合作專案</span>！4-5 人一組，每個人都有重要的任務：</p>
+      <div class="team-roles">
+        <div class="role-card">
+          <span class="role-icon">👑</span>
+          <div class="role-title">組長</div>
+          <p class="role-desc">統籌設計整體場景，協調各組員的工作進度，最後負責整合</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">⚙️</span>
+          <div class="role-title">機械組</div>
+          <p class="role-desc">製作凸輪和連桿機構，確保每個凸輪大小和角度正確</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">🎨</span>
+          <div class="role-title">美術組</div>
+          <p class="role-desc">裝飾馬戲團場景和表演角色，讓作品更生動有趣</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">🔍</span>
+          <div class="role-title">測試組</div>
+          <p class="role-desc">調整和優化機構，解決卡住或不順暢的問題，記錄數據</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 步驟教學 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🔧 步驟教學</h2>
+      <ol class="steps-list">
+        <li class="step-item">
+          <div class="step-content">
+            <strong>設計場景</strong>
+            <p>全組討論要做哪些馬戲團表演：秋千、翹翹板、旋轉木馬、跳跳人偶……畫出設計草圖！</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>製作凸輪</strong>
+            <p>每個場景用<span class="text-cyan">不同形狀和大小</span>的凸輪驅動。例如：大凸輪讓翹翹板擺動大、小凸輪讓旗子微微搖動。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>串在主軸上</strong>
+            <p>用竹筷當主軸，把所有凸輪<span class="text-magenta">錯開角度</span>串上去。相鄰凸輪的角度差會決定表演動作的先後順序！</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>製作連桿機構</strong>
+            <p>用吸管和竹籤製作連桿，將凸輪的<span class="text-green">上下直線運動</span>轉換為擺動、旋轉等各種動作。</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>裝飾場景</strong>
+            <p>美術組發揮創意！用色紙、彩色筆裝飾紙箱舞台和表演角色，讓馬戲團更精彩！</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <div class="step-content">
+            <strong>組裝測試！</strong>
+            <p>在紙箱側面裝上把手，轉動一個把手——<span class="text-cyan" style="font-weight: 700;">整個馬戲團動起來了！</span>🎪✨ 調整到最順暢為止。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 探究問題 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🤔 探究問題</h2>
+      <details class="explore-box">
+        <summary>❓ 為什麼一個把手就能讓所有表演同時動？</summary>
+        <p>
+          因為所有凸輪都串在<strong>同一根主軸</strong>上！當你轉動把手時，主軸帶動所有凸輪一起旋轉，
+          每個凸輪再透過連桿驅動各自的表演場景。這就是「<span class="text-cyan">一個動力源，多種運動</span>」的原理。
+        </p>
+      </details>
+      <details class="explore-box">
+        <summary>❓ 如何讓某個表演的動作更大？</summary>
+        <p>
+          兩個方法：1️⃣ 用<strong>更大的凸輪</strong>（直徑越大，推動距離越遠）、
+          2️⃣ 加大<strong>偏心距</strong>（凸輪重心離軸心越遠，上下位移越大）。
+          試試用模擬器的「偏心度」滑桿來觀察差異！
+        </p>
+      </details>
+      <details class="explore-box">
+        <summary>❓ 如何讓表演有先後順序，而不是同時動？</summary>
+        <p>
+          調整凸輪之間的<strong>相位差</strong>！如果相鄰凸輪角度差 72°（5 個凸輪平均分配 360°），
+          每個表演就會在不同時間開始。上面模擬器可以調整「相位差」看效果。
+        </p>
+      </details>
+    </div>
+  </div>
+
+  <!-- 學習重點 -->
+  <div class="container">
+    <div class="content-section">
+      <h2>🎯 學習重點</h2>
+      <ul>
+        <li>⚙️ <strong>複合機械系統</strong>：多個簡單機械組合成複雜的機構</li>
+        <li>🔗 <strong>一個動力源，多種運動</strong>：凸輪軸是實現這個目標的經典方法</li>
+        <li>👥 <strong>團隊合作</strong>：大型專案需要分工、溝通、整合</li>
+        <li>🏭 <strong>連結工廠自動化</strong>：現代工廠就是用這種原理讓生產線運作</li>
+        <li>🎨 <strong>STEAM 整合</strong>：科學 + 技術 + 工程 + 藝術 + 數學全部用到了！</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 下載學習單 -->
+  <div class="container" style="text-align: center; padding-bottom: 40px;">
+    <div class="btn-group" style="justify-content: center;">
+      <button class="btn btn-primary" onclick="window.print(); AudioSystem.click();">📝 下載學習單</button>
+      <a href="../index.html" class="btn btn-secondary" onclick="AudioSystem.click();">← 返回首頁</a>
+    </div>
+  </div>
+
+  <!-- 學習單列印區（隱藏，列印時顯示） -->
+  <div class="worksheet-area">
+    <h2 style="text-align: center; margin-bottom: 16px;">📝 實驗5：回收物馬戲團 — 學習紀錄單</h2>
+    <p><strong>姓名：</strong>________________　<strong>日期：</strong>________________　<strong>班級：</strong>________________</p>
+    <p><strong>組別：</strong>________________　<strong>我的角色：</strong>________________</p>
+
+    <h3>一、設計草圖</h3>
+    <p>畫出你們馬戲團的設計圖（標示每個凸輪的位置和形狀）：</p>
+    <div class="lines" style="min-height: 150px;"></div>
+
+    <h3>二、我們的凸輪資料</h3>
+    <p>凸輪 #1 形狀：_______ 大小：_______ 驅動什麼：_______</p>
+    <p>凸輪 #2 形狀：_______ 大小：_______ 驅動什麼：_______</p>
+    <p>凸輪 #3 形狀：_______ 大小：_______ 驅動什麼：_______</p>
+    <p>凸輪 #4 形狀：_______ 大小：_______ 驅動什麼：_______</p>
+    <p>凸輪 #5 形狀：_______ 大小：_______ 驅動什麼：_______</p>
+
+    <h3>三、團隊合作反思</h3>
+    <p>我在團隊中負責什麼工作？</p>
+    <div class="lines"></div>
+    <p>合作過程中遇到什麼困難？怎麼解決的？</p>
+    <div class="lines"></div>
+    <div class="lines"></div>
+
+    <h3>四、我的發現</h3>
+    <div class="lines"></div>
+    <div class="lines"></div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/cam-simulator.js"></script>
+  <script>
+    // Init particles
+    initParticles('particle-bg');
+
+    // Init cam simulator - multi-cam mode
+    const camSim = new CamSimulator('cam-sim', {
+      speed: 0.4,
+      eccentricity: 0.35,
+      camShape: 'ellipse',
+      numCams: 5,
+      phaseOffset: 72
+    });
+    camSim.start();
+
+    // Controls
+    document.getElementById('ctrl-speed').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      camSim.setSpeed(v);
+      document.getElementById('val-speed').textContent = v.toFixed(2) + ' rps';
+    });
+
+    document.getElementById('ctrl-ecc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      camSim.setEccentricity(v);
+      document.getElementById('val-ecc').textContent = Math.round(v * 100) + '%';
+    });
+
+    document.getElementById('ctrl-num').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      camSim.setNumCams(v);
+      document.getElementById('val-num').textContent = v + ' 個';
+    });
+
+    document.getElementById('ctrl-phase').addEventListener('input', e => {
+      const v = parseInt(e.target.value);
+      camSim.setPhaseOffset(v);
+      document.getElementById('val-phase').textContent = v + '°';
+    });
+
+    // Navbar, audio, footer
+    createNavbar('exp5');
+    createAudioToggle();
+    createFooter();
+  </script>
+</body>
+</html>
