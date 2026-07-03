@@ -478,7 +478,12 @@ function createNavbar(activePage) {
   if (window.location.pathname.includes('/experiments/')) {
     nav.querySelectorAll('a').forEach(a => {
       const href = a.getAttribute('href');
-      if (href && !href.startsWith('http') && !href.startsWith('experiments/')) {
+      if (!href || href.startsWith('http')) return;
+      if (href.startsWith('experiments/')) {
+        // Already in experiments/ dir, strip the prefix
+        a.setAttribute('href', href.replace('experiments/', ''));
+      } else {
+        // Go up one level for root-level files
         a.setAttribute('href', '../' + href);
       }
     });
